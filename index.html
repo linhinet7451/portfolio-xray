@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>投資組合作戰室｜穿透 X 光・事件雷達・明日預測</title>
-<meta name="description" content="個人投資組合整合頁：持股穿透、事件雷達、AI 每日簡報、配息現金流、決策日誌與明日台股漲跌預測。僅供參考，非投資建議。">
+<meta name="description" content="個人投資組合整合頁：持股穿透、事件雷達、AI 每日簡報、配息現金流、決策日誌、資產時間軸、未來推估與明日台股漲跌預測。僅供參考，非投資建議。">
 <style>
 :root{--bg:#0b0f14;--card:#141b24;--card2:#1a232f;--line:#263241;--txt:#e8eef5;--mut:#94a6b8;--acc:#f5a623;--up:#ff5a4e;--dn:#2ecc8f;--blue:#4da3ff;--pur:#b18cff}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -44,6 +44,13 @@ textarea{min-height:170px}
 .contrib{height:10px;background:#0e141c;border-radius:5px;position:relative;margin-top:4px}
 .contrib i{position:absolute;top:0;height:100%;border-radius:5px}
 .bigprob{font-size:44px;font-weight:800}
+.rangebtns{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.rangebtns button{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:400;padding:7px 14px}
+.rangebtns button.on{background:var(--acc);color:#1a1200;font-weight:700;border-color:var(--acc)}
+#fcWrap{position:relative}#fcCanvas{width:100%;height:320px;display:block;touch-action:pan-y}
+#tlWrap{position:relative}
+#tlCanvas{width:100%;height:320px;display:block;touch-action:pan-y}
+#tlTip{position:absolute;pointer-events:none;background:#0e141c;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;display:none;z-index:3;white-space:nowrap}
 footer{color:var(--mut);font-size:13px;padding:20px 16px 40px;max-width:1080px;margin:auto}
 @media(max-width:560px){h1{font-size:22px}.bigprob{font-size:36px}th,td{font-size:13px;padding:6px 3px}}
 </style>
@@ -51,11 +58,11 @@ footer{color:var(--mut);font-size:13px;padding:20px 16px 40px;max-width:1080px;m
 <body>
 <header>
 <h1>投資組合作戰室</h1>
-<div class="sub">持股穿透 X 光・事件雷達・AI 每日簡報・配息現金流・決策日誌・明日漲跌預測<br>
+<div class="sub">持股穿透 X 光・事件雷達・AI 每日簡報・配息現金流・決策日誌・未來推估・明日漲跌預測<br>
 資料基準：2026-12-15 持股截圖與股數／平均成本，現價由自動行情更新（可自行編輯股數與成本）。本頁僅供個人紀錄與參考，<b>非投資建議</b>。</div>
 </header>
 <nav>
-<a href="#overview">總覽</a><a href="#costview">成本視角</a><a href="#xray">穿透 X 光</a><a href="#events">事件雷達</a><a href="#brief">每日簡報</a><a href="#dividend">配息現金流</a><a href="#journal">決策日誌</a><a href="#predict">明日預測</a><a href="#holdings">持股明細</a>
+<a href="#overview">總覽</a><a href="#costview">成本視角</a><a href="#timeline">資產時間軸</a><a href="#future">未來推估</a><a href="#xray">穿透 X 光</a><a href="#events">事件雷達</a><a href="#brief">每日簡報</a><a href="#dividend">配息現金流</a><a href="#journal">決策日誌</a><a href="#predict">明日預測</a><a href="#holdings">持股明細</a>
 </nav>
 <main>
 
@@ -73,6 +80,43 @@ footer{color:var(--mut);font-size:13px;padding:20px 16px 40px;max-width:1080px;m
 <h3>報酬率排行</h3><div id="retRank"></div>
 <h3>回本距離排行</h3><div id="beRank"></div>
 <p class="note" id="btcNote"></p>
+</section>
+
+<section id="timeline">
+<h2>資產時間軸（過去約 2 年回推）</h2>
+<p class="small mut">用<b>目前股數一路持有</b>回推每日總市值，看幾個月前這組組合大約是多少。<b>重要限制：這不代表當時實際資產</b>，期間買賣、現金進出未計；價格為調整分割與配息後的估算價，美股/BTC 以歷史匯率換算，現金固定 15 萬。虛線為總成本＋現金。</p>
+<div class="rangebtns" id="tlRanges">
+<button data-days="30">1 個月</button><button data-days="90">3 個月</button><button data-days="180">6 個月</button><button data-days="365">1 年</button><button data-days="0" class="on">全部</button>
+</div>
+<div class="grid" id="tlKpis"></div>
+<div id="tlWrap"><canvas id="tlCanvas"></canvas><div id="tlTip"></div></div>
+<p class="small mut" id="tlNote">讀取 history.json 中…</p>
+</section>
+
+<section id="future">
+<h2>未來推估（放 N 年資產預估）</h2>
+<p class="small mut">以目前總市值（含現金）為起點，依目前配置權重與各資產類別的<b>長期年化報酬假設</b>，算出組合加權預期年化報酬率，再推估未來資產。假設是白話的長期平均想像（例如台股大盤 7%、美股 8%），<b>不是保證、不是投資建議</b>；正2 與 BTC 波動大，實際結果可能大幅偏離。</p>
+<div class="rangebtns" id="fcScenarios">
+<button data-sc="conservative">保守</button><button data-sc="base" class="on">基準</button><button data-sc="optimistic">樂觀</button>
+</div>
+<div class="grid" id="fcKpis"></div>
+<h3>各資產類別年化報酬假設（可調整）</h3>
+<p class="small mut">切換情境會載入該情境假設；直接調整滑桿就是修改目前情境。權重依目前持股市值自動計算。</p>
+<div id="fcAssumptions"></div>
+<h3>推估設定</h3>
+<div class="formgrid">
+<div><label>推估年數 N：<b id="fcYearsLabel"></b> 年</label><input type="range" id="fcYears" min="1" max="30" step="1"></div>
+<div><label>每月加碼金額（元）</label><input type="number" id="fcMonthly" min="0" step="1000"></div>
+<div><label>通膨率假設 %（算實質購買力）</label><input type="number" id="fcInflation" min="0" max="10" step="0.1"></div>
+<div><label>配息再投入</label><select id="fcReinvest"><option value="1">是（報酬含配息複利）</option><option value="0">否（配息領出、不複利）</option></select></div>
+</div>
+<p class="small mut" id="fcDivNote"></p>
+<div id="fcWrap"><canvas id="fcCanvas"></canvas></div>
+<p class="small mut">折線：保守（綠）／基準（藍）／樂觀（紅）三情境名目資產；虛線為基準情境扣除通膨後的實質購買力。橫軸到你選的 N 年。</p>
+<h3>三情境金額表</h3>
+<div style="overflow-x:auto"><table id="fcTable"></table></div>
+<p class="note" id="fcHistNote">過去回推年化讀取中…</p>
+<p class="small mut">簡潔提醒：推估為假設情境，不保證報酬；槓桿與 BTC 波動可能使實際結果大幅偏離，過去報酬也不代表未來。</p>
 </section>
 
 <section id="xray">
@@ -533,7 +577,7 @@ async function loadAutoData(){
  });
  saveFactors();
  if(data.holdings){autoPrices=data.holdings;autoPriceTime=data.updated_at||"";recalcHoldings();
-  renderOverview();renderCostView();renderXray();calcDividend();renderHoldings();}
+  renderOverview();renderCostView();renderXray();calcDividend();renderHoldings();renderFuture();}
  renderFactors();
  FACTORS.forEach(f=>{
   const d=data.factors[f.id],el=document.getElementById("fmeta-"+f.id);
@@ -555,8 +599,223 @@ function tickClock(){
 setInterval(()=>{tickClock()},1000);
 setInterval(()=>{renderFactors()},10*60*1000); // 每10分鐘依時段重算權重
 
-function renderAll(){recalcHoldings();renderOverview();renderCostView();renderXray();renderEvents();renderDividend();renderJournal();renderHoldings();renderBriefSaved();renderFactors();tickClock()}
-renderAll();loadAutoData();
+
+/* ---------- 資產時間軸 ---------- */
+let tlData=null,tlDays=0,tlHover=-1;
+function tlSlice(){
+ if(!tlData||!tlData.series||!tlData.series.length)return[];
+ const all=tlData.series;
+ if(!tlDays)return all;
+ const last=new Date(all[all.length-1].d+"T00:00:00");
+ const cut=new Date(last.getTime()-tlDays*86400000);
+ const cutStr=cut.toISOString().slice(0,10);
+ const out=all.filter(x=>x.d>=cutStr);
+ return out.length>1?out:all.slice(-2);
+}
+function drawTimeline(){
+ const pts=tlSlice(),cv=$("#tlCanvas"),tip=$("#tlTip");
+ if(!pts.length){$("#tlNote").textContent="history.json 尚無資料，排程更新後會自動出現。";return}
+ const first=pts[0],last=pts[pts.length-1];
+ const chg=(last.total/first.total-1)*100;
+ const hi=pts.reduce((a,b)=>b.total>a.total?b:a),lo=pts.reduce((a,b)=>b.total<a.total?b:a);
+ const cls=chg>=0?"up":"dn";
+ $("#tlKpis").innerHTML=
+  `<div class="kpi"><span>區間起 ${first.d}</span><b>${fmt(first.total)}</b></div>`+
+  `<div class="kpi"><span>最新 ${last.d}</span><b>${fmt(last.total)}</b></div>`+
+  `<div class="kpi"><span>區間漲跌</span><b class="${cls}">${pct(chg)}</b><span>${chg>=0?"+":""}${fmt(last.total-first.total)} 元</span></div>`+
+  `<div class="kpi"><span>區間最高 ${hi.d}</span><b>${fmt(hi.total)}</b></div>`+
+  `<div class="kpi"><span>區間最低 ${lo.d}</span><b>${fmt(lo.total)}</b></div>`+
+  `<div class="kpi"><span>成本線（總成本＋現金）</span><b>${fmt(tlData.cost_line||0)}</b></div>`;
+ $("#tlNote").textContent=`資料更新於 ${tlData.updated_at||"未知"}（台北）；${tlData.note||""} 滑鼠移動或手指滑動圖表可看任一天市值與分組。`;
+ const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+ if(!W)return;
+ cv.width=W*dpr;cv.height=H*dpr;
+ const ctx=cv.getContext("2d");ctx.scale(dpr,dpr);ctx.clearRect(0,0,W,H);
+ const padL=8,padR=8,padT=14,padB=26,iw=W-padL-padR,ih=H-padT-padB;
+ let mn=Math.min(...pts.map(x=>x.total)),mx=Math.max(...pts.map(x=>x.total));
+ const cost=tlData.cost_line||0;
+ if(cost){mn=Math.min(mn,cost);mx=Math.max(mx,cost)}
+ const span=(mx-mn)||1;mn-=span*0.06;mx+=span*0.06;
+ const X=i=>padL+iw*(pts.length===1?0.5:i/(pts.length-1));
+ const Y=v=>padT+ih*(1-(v-mn)/(mx-mn));
+ ctx.strokeStyle="#263241";ctx.fillStyle="#94a6b8";ctx.font="11px sans-serif";ctx.lineWidth=1;
+ for(let g=0;g<=3;g++){const v=mn+(mx-mn)*g/3,y=Y(v);
+  ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();
+  ctx.fillText((v/10000).toFixed(0)+"萬",padL+2,y-3);}
+ ctx.fillText(first.d,padL,H-8);
+ const ld=last.d;ctx.fillText(ld,W-padR-ctx.measureText(ld).width,H-8);
+ if(cost){ctx.strokeStyle="#f5a623";ctx.setLineDash([6,5]);ctx.beginPath();
+  ctx.moveTo(padL,Y(cost));ctx.lineTo(W-padR,Y(cost));ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle="#f5a623";ctx.fillText("成本線 "+fmt(cost),padL+44,Y(cost)-4);}
+ ctx.beginPath();pts.forEach((x,i)=>i?ctx.lineTo(X(i),Y(x.total)):ctx.moveTo(X(i),Y(x.total)));
+ ctx.strokeStyle=chg>=0?"#ff5a4e":"#2ecc8f";ctx.lineWidth=2;ctx.stroke();
+ ctx.lineTo(X(pts.length-1),padT+ih);ctx.lineTo(X(0),padT+ih);ctx.closePath();
+ ctx.fillStyle=chg>=0?"rgba(255,90,78,.12)":"rgba(46,204,143,.12)";ctx.fill();
+ const mark=(pt,color)=>{const i=pts.indexOf(pt);ctx.beginPath();ctx.arc(X(i),Y(pt.total),4,0,7);ctx.fillStyle=color;ctx.fill()};
+ mark(hi,"#ff5a4e");mark(lo,"#2ecc8f");
+ if(tlHover>=0&&tlHover<pts.length){
+  const x=pts[tlHover];
+  ctx.strokeStyle="#94a6b8";ctx.beginPath();ctx.moveTo(X(tlHover),padT);ctx.lineTo(X(tlHover),padT+ih);ctx.stroke();
+  ctx.beginPath();ctx.arc(X(tlHover),Y(x.total),5,0,7);ctx.fillStyle="#4da3ff";ctx.fill();
+  tip.style.display="block";
+  tip.innerHTML=`<b>${x.d}</b><br>總市值 ${fmt(x.total)}<br>台股 ${fmt(x.tw)}・美股 ${fmt(x.us)}<br>BTC ${fmt(x.btc)}・現金 ${fmt(x.cash)}`;
+  const tx=Math.min(Math.max(X(tlHover)-70,0),W-170);
+  tip.style.left=tx+"px";tip.style.top="8px";
+ }else tip.style.display="none";
+ cv._pts=pts;cv._X=X;
+}
+function tlPointer(e){
+ const cv=$("#tlCanvas");if(!cv._pts)return;
+ const r=cv.getBoundingClientRect();
+ const cx=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
+ let best=0,bd=1e18;
+ cv._pts.forEach((x,i)=>{const d=Math.abs(cv._X(i)-cx);if(d<bd){bd=d;best=i}});
+ tlHover=best;drawTimeline();
+}
+$("#tlCanvas").addEventListener("mousemove",tlPointer);
+$("#tlCanvas").addEventListener("touchmove",tlPointer,{passive:true});
+$("#tlCanvas").addEventListener("mouseleave",()=>{tlHover=-1;drawTimeline()});
+document.querySelectorAll("#tlRanges button").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("#tlRanges button").forEach(x=>x.classList.remove("on"));
+ b.classList.add("on");tlDays=+b.dataset.days;tlHover=-1;drawTimeline();
+});
+window.addEventListener("resize",()=>{if(tlData)drawTimeline()});
+async function loadHistory(){
+ try{
+  const r=await fetch("history.json?v="+Date.now(),{cache:"no-store"});
+  if(!r.ok)throw new Error(r.status);
+  tlData=await r.json();LS.set("pf_history_cache",tlData);
+ }catch(e){tlData=LS.get("pf_history_cache",null)}
+ drawTimeline();renderFuture(false);
+}
+
+/* ---------- 未來推估 ---------- */
+const FC_CATS=[
+{id:"tw50",name:"台股大盤 ETF（0050／006208）",codes:["0050","006208"]},
+{id:"twdiv",name:"台股高股息（0056／00918／00692）",codes:["0056","00918","00692"]},
+{id:"lev",name:"槓桿正2（00631L／00685L）",codes:["00631L","00685L"]},
+{id:"us",name:"美股 ETF（VOO／QQQ）",codes:["VOO","QQQ"]},
+{id:"tsla",name:"TSLA",codes:["TSLA"]},
+{id:"btc",name:"BTC",codes:["BTC"]},
+{id:"jp",name:"日本（00645）",codes:["00645"]},
+{id:"cash",name:"現金",codes:["CASH"]}
+];
+const FC_DEFAULTS={
+ conservative:{tw50:4,twdiv:4,lev:2,us:5,tsla:4,btc:0,jp:3,cash:1},
+ base:{tw50:7,twdiv:6,lev:10,us:8,tsla:10,btc:10,jp:5,cash:1},
+ optimistic:{tw50:10,twdiv:8,lev:16,us:11,tsla:16,btc:25,jp:7,cash:1.5}
+};
+const FC_LABEL={conservative:"保守",base:"基準",optimistic:"樂觀"};
+let fcCfg=LS.get("pf_future",null);
+if(!fcCfg||!fcCfg.assumptions)fcCfg={scenario:"base",assumptions:JSON.parse(JSON.stringify(FC_DEFAULTS)),years:10,monthly:0,inflation:2,reinvest:1};
+function fcSave(){LS.set("pf_future",fcCfg)}
+function fcWeights(){
+ const{v}=totals();const w={};
+ FC_CATS.forEach(c=>{w[c.id]=c.codes.reduce((a,code)=>a+((holdings.find(h=>h.code===code)||{value:0}).value),0)/v});
+ return w;
+}
+function fcDivYield(){
+ let annual=0;
+ DIV_ETFS.forEach(d=>{const h=holdings.find(x=>x.code===d.code);if(!h)return;
+  annual+=h.value*((yields[d.code]!==undefined?yields[d.code]:d.yield)/100)});
+ const{v}=totals();return v?annual/v*100:0;
+}
+function fcRate(sc){
+ const w=fcWeights();let r=0;
+ FC_CATS.forEach(c=>r+=w[c.id]*(fcCfg.assumptions[sc][c.id]||0));
+ if(!fcCfg.reinvest)r-=fcDivYield();
+ return r;
+}
+function fcProject(sc,years){
+ const{v}=totals();const r=fcRate(sc)/100;
+ const m=fcCfg.monthly||0;
+ if(Math.abs(r)<1e-9)return v+m*12*years;
+ const rm=Math.pow(1+r,1/12)-1;
+ return v*Math.pow(1+r,years)+m*((Math.pow(1+rm,12*years)-1)/rm);
+}
+function renderFcAssumptions(){
+ const w=fcWeights(),sc=fcCfg.scenario;
+ document.querySelectorAll("#fcScenarios button").forEach(b=>b.classList.toggle("on",b.dataset.sc===sc));
+ $("#fcAssumptions").innerHTML=FC_CATS.map(c=>{
+  const val=fcCfg.assumptions[sc][c.id];
+  return `<div class="factor"><div class="row small"><span><b>${c.name}</b></span><span class="mut">權重 ${(w[c.id]*100).toFixed(1)}%・假設 <b>${val.toFixed(1)}%</b></span></div>
+  <div class="row" style="align-items:center"><input type="range" min="-5" max="30" step="0.5" value="${val}" data-fca="${c.id}" style="flex:2">
+  <input type="number" step="0.5" value="${val}" data-fcan="${c.id}" style="flex:1;max-width:100px"></div></div>`}).join("");
+ FC_CATS.forEach(c=>{
+  const r=document.querySelector(`[data-fca="${c.id}"]`),n=document.querySelector(`[data-fcan="${c.id}"]`);
+  r.oninput=()=>{fcCfg.assumptions[sc][c.id]=parseFloat(r.value);n.value=r.value;fcSave();renderFuture(false)};
+  n.onchange=()=>{fcCfg.assumptions[sc][c.id]=parseFloat(n.value)||0;r.value=n.value;fcSave();renderFuture(true)};
+ });
+}
+function drawFuture(){
+ const cv=$("#fcCanvas");if(!cv)return;
+ const N=fcCfg.years,dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+ if(!W)return;cv.width=W*dpr;cv.height=H*dpr;
+ const ctx=cv.getContext("2d");ctx.scale(dpr,dpr);ctx.clearRect(0,0,W,H);
+ const series=["conservative","base","optimistic"].map(sc=>{
+  const pts=[];for(let y=0;y<=N;y++)pts.push(fcProject(sc,y));return{sc,pts}});
+ const real=[];for(let y=0;y<=N;y++)real.push(fcProject("base",y)/Math.pow(1+fcCfg.inflation/100,y));
+ let mn=Math.min(...series.flatMap(x=>x.pts),...real),mx=Math.max(...series.flatMap(x=>x.pts),...real);
+ const span=(mx-mn)||1;mn-=span*0.05;mx+=span*0.08;
+ const padL=8,padR=8,padT=16,padB=26,iw=W-padL-padR,ih=H-padT-padB;
+ const X=y=>padL+iw*(N?y/N:0),Y=v=>padT+ih*(1-(v-mn)/(mx-mn));
+ ctx.strokeStyle="#263241";ctx.fillStyle="#94a6b8";ctx.font="11px sans-serif";
+ for(let g=0;g<=3;g++){const v=mn+(mx-mn)*g/3,y=Y(v);
+  ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();
+  ctx.fillText((v/10000).toFixed(0)+"萬",padL+2,y-3)}
+ ctx.fillText("現在",padL,H-8);ctx.fillText(N+" 年後",W-padR-42,H-8);
+ const colors={conservative:"#2ecc8f",base:"#4da3ff",optimistic:"#ff5a4e"};
+ series.forEach(({sc,pts})=>{
+  ctx.beginPath();pts.forEach((v,y)=>y?ctx.lineTo(X(y),Y(v)):ctx.moveTo(X(y),Y(v)));
+  ctx.strokeStyle=colors[sc];ctx.lineWidth=sc==="base"?3:2;ctx.stroke();
+  ctx.fillStyle=colors[sc];ctx.fillText(FC_LABEL[sc]+" "+fmt(pts[N]),Math.min(X(N)-86,W-92),Y(pts[N])-5);
+ });
+ ctx.beginPath();real.forEach((v,y)=>y?ctx.lineTo(X(y),Y(v)):ctx.moveTo(X(y),Y(v)));
+ ctx.strokeStyle="#f5a623";ctx.setLineDash([6,5]);ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle="#f5a623";ctx.fillText("基準實質 "+fmt(real[N]),Math.min(X(N)-110,W-116),Y(real[N])+15);
+}
+function renderFuture(rebuildAssumptions=true){
+ const{v}=totals(),N=fcCfg.years,sc=fcCfg.scenario;
+ $("#fcYears").value=N;$("#fcYearsLabel").textContent=N;
+ $("#fcMonthly").value=fcCfg.monthly;$("#fcInflation").value=fcCfg.inflation;$("#fcReinvest").value=String(fcCfg.reinvest);
+ const rates={};["conservative","base","optimistic"].forEach(k=>rates[k]=fcRate(k));
+ const vals={};["conservative","base","optimistic"].forEach(k=>vals[k]=fcProject(k,N));
+ const invested=v+(fcCfg.monthly||0)*12*N;
+ const realBase=vals.base/Math.pow(1+fcCfg.inflation/100,N);
+ const dbl=rates[sc]>0?(72/rates[sc]).toFixed(1)+" 年":"—";
+ $("#fcKpis").innerHTML=
+  `<div class="kpi"><span>目前總市值（含現金）</span><b>${fmt(v)} 元</b></div>`+
+  `<div class="kpi"><span>${FC_LABEL[sc]}預期年化報酬率</span><b>${rates[sc].toFixed(2)}%</b><span>保守 ${rates.conservative.toFixed(1)}%・基準 ${rates.base.toFixed(1)}%・樂觀 ${rates.optimistic.toFixed(1)}%</span></div>`+
+  `<div class="kpi"><span>${N} 年後預估資產（基準）</span><b>${fmt(vals.base)} 元</b><span>保守 ${fmt(vals.conservative)}・樂觀 ${fmt(vals.optimistic)}</span></div>`+
+  `<div class="kpi"><span>累計投入（現值＋加碼）</span><b>${fmt(invested)} 元</b><span>每月加碼 ${fmt(fcCfg.monthly||0)} 元</span></div>`+
+  `<div class="kpi"><span>基準預估獲利</span><b class="${vals.base-invested>=0?"up":"dn"}">${vals.base-invested>=0?"+":""}${fmt(vals.base-invested)} 元</b></div>`+
+  `<div class="kpi"><span>72 法則翻倍年數（${FC_LABEL[sc]}）</span><b>${dbl}</b><span>不含每月加碼</span></div>`+
+  `<div class="kpi"><span>${N} 年後實質購買力（基準）</span><b>${fmt(realBase)} 元</b><span>以通膨 ${fcCfg.inflation}% 折算回今天幣值</span></div>`;
+ const dy=fcDivYield();
+ $("#fcDivNote").textContent=fcCfg.reinvest
+  ?`配息再投入：假設年化報酬已包含配息並複利（目前預估配息約佔總市值 ${dy.toFixed(2)}%/年，見配息現金流區）。`
+  :`配息不投入：模型把預估配息率約 ${dy.toFixed(2)}%/年從報酬中扣除，領出的配息不計入資產複利。`;
+ const yearsList=[1,3,5,10,20];
+ $("#fcTable").innerHTML="<tr><th>年數</th><th>保守</th><th>基準</th><th>樂觀</th><th>基準實質購買力</th></tr>"+
+  yearsList.map(y=>`<tr><td>${y} 年後</td><td>${fmt(fcProject("conservative",y))}</td><td><b>${fmt(fcProject("base",y))}</b></td><td>${fmt(fcProject("optimistic",y))}</td><td>${fmt(fcProject("base",y)/Math.pow(1+fcCfg.inflation/100,y))}</td></tr>`).join("");
+ if(tlData&&tlData.series&&tlData.series.length>1){
+  const a=tlData.series[0],b=tlData.series[tlData.series.length-1];
+  const yrs=(new Date(b.d)-new Date(a.d))/(365.25*86400000);
+  const cagr=yrs>0?(Math.pow(b.total/a.total,1/yrs)-1)*100:0;
+  $("#fcHistNote").textContent=`過去對照（與未來假設分開）：資產時間軸回推 ${a.d} ${fmt(a.total)} 元 → ${b.d} ${fmt(b.total)} 元，回推年化約 ${pct(cagr)}。這是目前股數回推、含高點回落的歷史數字，僅供參考，不代表未來報酬。`;
+ }
+ if(rebuildAssumptions)renderFcAssumptions();
+ drawFuture();
+}
+document.querySelectorAll("#fcScenarios button").forEach(b=>b.onclick=()=>{fcCfg.scenario=b.dataset.sc;fcSave();renderFuture(true)});
+$("#fcYears").oninput=e=>{fcCfg.years=+e.target.value;fcSave();renderFuture(false)};
+$("#fcMonthly").onchange=e=>{fcCfg.monthly=Math.max(0,parseFloat(e.target.value)||0);fcSave();renderFuture(false)};
+$("#fcInflation").onchange=e=>{fcCfg.inflation=Math.max(0,parseFloat(e.target.value)||0);fcSave();renderFuture(false)};
+$("#fcReinvest").onchange=e=>{fcCfg.reinvest=+e.target.value;fcSave();renderFuture(false)};
+window.addEventListener("resize",()=>drawFuture());
+
+function renderAll(){recalcHoldings();renderOverview();renderCostView();renderXray();renderEvents();renderDividend();renderJournal();renderHoldings();renderBriefSaved();renderFactors();renderFuture();tickClock()}
+renderAll();loadAutoData();loadHistory();
 </script>
 </body>
 </html>
