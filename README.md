@@ -13,17 +13,18 @@
 
 持股明細可編輯市值／未實現損益，保存在瀏覽器 localStorage，自動重算。
 
-## 即時資料來源
+## 自動行情（不需手動輸入）
 
-- BTC：Binance 公開行情 API（`data-api.binance.vision`，回應含 `Access-Control-Allow-Origin: *`，已實測可抓），備援 CoinGecko 公開 API。
-- 美股指數／費半／台積電 ADR／VIX：先試 Yahoo Finance chart API，失敗再試 Stooq 公開 CSV；兩者都可能延遲或被瀏覽器跨來源（CORS）政策擋下（Stooq 目前有機器人驗證），擋下時頁面顯示「未取得，請手動輸入」。
-- 台指期夜盤、美元指數、台幣、原油：無免 key 且允許瀏覽器直連的穩定來源，設計為手動輸入（滑桿或數字欄）。
+沿用 twstock-ai-data 模式：GitHub Actions 伺服器端抓取 → 產出 `data.json` commit 回 repo → GitHub Pages 前端 fetch 同源 `data.json`（加時間版本字串防快取），避開瀏覽器 CORS。讀取失敗時前端用上次成功快取備援，資料逾 60 分鐘未更新會顯示提醒。
 
-抓不到時不會假裝有資料；每個因素都可手動覆寫。
+- 排程：`.github/workflows/update-data.yml`，週一至五台北 15:07～翌日 08:52 每 15 分鐘（避開整點高峰，GitHub 排程仍可能延遲），也可手動觸發。公開 repo Actions 免費；每 15 分鐘 commit 會累積歷史，可比照 twstock-ai-data 加每月 squash。
+- 腳本：`scripts/fetch_data.py`（純標準函式庫）。單一因素失敗保留上次值並標示 stale/failed，不讓 workflow 失敗。
+- 來源：台指期夜盤＝TradingView TAIFEX 近月合約（延遲約 15 分鐘；期交所 MIS API 實測 HTTP 520、Yahoo 無台指期代號，備援為期交所 OpenAPI 每日盤後）；費半＝Yahoo SMH 代理 ^SOX、Nasdaq＝NQ=F、S&P 500＝ES=F（指數盤前不更新，期貨/ETF 含盤前）；台積電 ADR＝Yahoo TSM；BTC＝Binance；美元指數 DX-Y.NYB、台幣 TWD=X、VIX ^VIX、原油 CL=F 皆 Yahoo 伺服器端抓取。
+- 滑桿僅保留為摺疊的進階覆寫，正常使用不需手動輸入。
 
-## 部署到 GitHub Pages（之後再做）
+## 部署檔案
 
-把 `index.html`（與本 README）放進 repo 根目錄或 `docs/`，在 repo Settings → Pages 選分支與資料夾即可。注意：持股金額寫在 HTML 內，公開 repo 等於公開你的持股，部署前請確認是否接受，或改用 private repo／不公開金額版本。
+上傳到 repo 根目錄：`index.html`、`data.json`、`README.md`、`scripts/fetch_data.py`，以及 `.github/workflows/update-data.yml`（路徑不可改）。Pages 採 branch 部署 main / (root)。注意：持股金額寫在 HTML 內，公開 repo 等於公開持股。
 
 ## 免責
 

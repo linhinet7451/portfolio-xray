@@ -133,8 +133,8 @@ footer{color:var(--mut);font-size:13px;padding:20px 16px 40px;max-width:1080px;m
 <div class="kpi"><span>信心度</span><b id="confEst">—</b><span id="confWhy"></span></div>
 <div class="kpi"><span>資料狀態</span><b id="dataState" style="font-size:15px">尚未抓取</b><span id="dataTime"></span></div>
 </div>
-<p><button id="fetchBtn">嘗試抓取公開行情</button> <button class="ghost" id="resetFactors">因素歸零</button></p>
-<p class="small mut">抓取來源：Binance 公開行情 API（BTC，備援 CoinGecko）、Yahoo Finance chart API／Stooq（美股指數等，可能延遲或被瀏覽器跨來源政策擋下）。抓不到的因素會顯示「未取得，請手動輸入」，可用滑桿或數字欄覆寫。台指期夜盤、台積電 ADR 若抓不到，請看你自己的看盤 App 手動填。</p>
+<p><button id="fetchBtn">重新讀取自動行情</button> <button class="ghost" id="resetFactors">清除覆寫、還原自動資料</button></p>
+<p class="small mut">行情由 GitHub Actions 伺服器端每 15 分鐘自動抓取（台指期夜盤、美股期貨/ETF 代理、台積電 ADR、BTC、美元指數、台幣、VIX、原油），寫入本站 data.json 後自動載入，不需手動輸入。各因素來源與狀態顯示於下方；滑桿僅供進階覆寫，預設摺疊。</p><p class="small" id="staleWarn" style="color:#e0a800"></p>
 <div id="factors"></div>
 <p class="note">模型說明：各因素漲跌 % × 權重加總成綜合分數，再轉成上漲機率與漲跌幅區間。這是簡化的經驗模型，沒有回測保證，明日實際走勢受突發消息影響很大。</p>
 </section>
@@ -352,16 +352,16 @@ $("#briefCopy").onclick=async()=>{
 /* ---------- 明日漲跌預測 ---------- */
 /* baseWeight 為基準權重；sign=-1 代表上升對台股偏空（美元指數、VIX、原油、台幣貶值以正值輸入） */
 const FACTORS=[
-{id:"taifex",name:"台指期夜盤漲跌 %",w:30,sign:1,src:"手動（看盤 App）"},
-{id:"sox",name:"費城半導體漲跌 %",w:18,sign:1,src:"Yahoo/Stooq（可能延遲）"},
-{id:"nasdaq",name:"Nasdaq 漲跌 %",w:12,sign:1,src:"Yahoo/Stooq"},
-{id:"spx",name:"S&P 500 漲跌 %",w:8,sign:1,src:"Yahoo/Stooq"},
-{id:"tsmadr",name:"台積電 ADR 漲跌 %",w:14,sign:1,src:"Yahoo/Stooq"},
-{id:"btc",name:"BTC 24h 漲跌 %",w:5,sign:1,src:"Binance 公開 API"},
-{id:"dxy",name:"美元指數漲跌 %",w:4,sign:-1,src:"手動"},
-{id:"twd",name:"台幣貶值 %（升值填負）",w:4,sign:-1,src:"手動"},
-{id:"vix",name:"VIX 漲跌 %",w:3,sign:-1,src:"Yahoo/Stooq"},
-{id:"oil",name:"原油漲跌 %",w:2,sign:-1,src:"手動"}
+{id:"taifex",name:"台指期夜盤漲跌 %",w:30,sign:1,src:"自動：TradingView 台指近月（延遲15分）"},
+{id:"sox",name:"費城半導體漲跌 %",w:18,sign:1,src:"自動：Yahoo（伺服器端）"},
+{id:"nasdaq",name:"Nasdaq 漲跌 %",w:12,sign:1,src:"自動：Yahoo（伺服器端）"},
+{id:"spx",name:"S&P 500 漲跌 %",w:8,sign:1,src:"自動：Yahoo（伺服器端）"},
+{id:"tsmadr",name:"台積電 ADR 漲跌 %",w:14,sign:1,src:"自動：Yahoo（伺服器端）"},
+{id:"btc",name:"BTC 24h 漲跌 %",w:5,sign:1,src:"自動：Binance"},
+{id:"dxy",name:"美元指數漲跌 %",w:4,sign:-1,src:"自動：Yahoo（伺服器端）"},
+{id:"twd",name:"台幣貶值 %（USD/TWD 漲跌）",w:4,sign:-1,src:"自動：Yahoo（伺服器端）"},
+{id:"vix",name:"VIX 漲跌 %",w:3,sign:-1,src:"自動：Yahoo（伺服器端）"},
+{id:"oil",name:"原油漲跌 %",w:2,sign:-1,src:"自動：Yahoo（伺服器端）"}
 ];
 let factorVals=LS.get("pf_factors",{});   // id -> 數值或 null
 let factorGot=LS.get("pf_factor_got",{}); // id -> 來源說明
@@ -383,18 +383,19 @@ function renderFactors(){
   const got=factorGot[f.id];
   return `<div class="factor">
    <div class="row small"><span><b>${f.name}</b> <span class="mut">基準權重 ${f.w}</span></span>
-   <span class="mut">${v===null||v===undefined?"未取得，請手動輸入":(got||"手動輸入")}</span></div>
-   <div class="row" style="align-items:center">
+   <span class="mut">${v===null||v===undefined?"自動抓取失敗（見狀態）":(got||f.src)}</span></div>
+   <div class="row small"><span>漲跌 <b>${v===null||v===undefined?"—":pct(v,2)}</b></span><span class="mut" id="fmeta-${f.id}"></span></div>
+   <details><summary class="small mut">進階覆寫（不需使用）</summary><div class="row" style="align-items:center">
      <input type="range" min="-5" max="5" step="0.05" value="${v||0}" data-frange="${f.id}" style="flex:2">
      <input type="number" step="0.01" value="${v===null||v===undefined?"":v}" placeholder="%" data-fnum="${f.id}" style="flex:1;max-width:110px">
-   </div>
+   </div></details>
    <div class="contrib"><i id="contrib-${f.id}"></i></div>
    <div class="small mut" id="contribTxt-${f.id}"></div>
   </div>`}).join("");
  FACTORS.forEach(f=>{
   const r=document.querySelector(`[data-frange="${f.id}"]`),n=document.querySelector(`[data-fnum="${f.id}"]`);
-  r.oninput=()=>{factorVals[f.id]=parseFloat(r.value);factorGot[f.id]="手動輸入";n.value=r.value;saveFactors();calcPredict()};
-  n.onchange=()=>{factorVals[f.id]=n.value===""?null:parseFloat(n.value);factorGot[f.id]="手動輸入";r.value=n.value||0;saveFactors();calcPredict()};
+  r.oninput=()=>{factorVals[f.id]=parseFloat(r.value);factorGot[f.id]="手動覆寫";n.value=r.value;saveFactors();calcPredict()};
+  n.onchange=()=>{factorVals[f.id]=n.value===""?null:parseFloat(n.value);factorGot[f.id]="手動覆寫";r.value=n.value||0;saveFactors();calcPredict()};
  });
  calcPredict();
 }
@@ -417,7 +418,7 @@ function calcPredict(){
  window.__pred={prob,mid,conf};
  $("#probUp").textContent=wsum?prob.toFixed(0)+"%":"—";
  $("#probUp").className="bigprob "+(prob>=50?"up":"dn");
- $("#rangeEst").textContent=wsum?`${pct(mid-spread,2)} ～ ${pct(mid+spread,2)}`:"請先輸入因素";
+ $("#rangeEst").textContent=wsum?`${pct(mid-spread,2)} ～ ${pct(mid+spread,2)}`:"等待自動資料";
  $("#pointEst").textContent=wsum?`以加權指數 36,102 估算，約 ${mid>=0?"+":""}${fmt(36102*mid/100)} 點附近（區間約 ±${fmt(36102*spread/100)} 點）`:"";
  $("#confEst").textContent=wsum?conf+"%":"—";
  $("#confWhy").textContent=wsum?`資料完整度 ${(completeness*100).toFixed(0)}%・${ph.label.split("：")[0]}`:"";
@@ -425,68 +426,54 @@ function calcPredict(){
  FACTORS.forEach(f=>{
   const bar=document.getElementById("contrib-"+f.id),txt=document.getElementById("contribTxt-"+f.id);
   if(!bar)return;const c=contribs[f.id];
-  if(c===null){bar.style.width="0";txt.textContent="尚無資料，不計入模型";return}
+  if(c===null){bar.style.width="0";txt.textContent="自動抓取失敗，不計入模型";return}
   const wPct=Math.abs(c)/maxC*50;
   bar.style.width=wPct+"%";bar.style.left=c>=0?"50%":(50-wPct)+"%";
   bar.style.background=c>=0?"var(--up)":"var(--dn)";
   txt.textContent=`貢獻 ${c>=0?"+":""}${c.toFixed(1)}（${c>=0?"偏多":"偏空"}）`;
  });
 }
-$("#resetFactors").onclick=()=>{factorVals={};factorGot={};saveFactors();renderFactors()};
+$("#resetFactors").onclick=()=>{factorVals={};factorGot={};saveFactors();loadAutoData()};
 
-async function fetchJSON(url,ms=7000){
- const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),ms);
- try{const r=await fetch(url,{signal:ctl.signal});if(!r.ok)throw new Error(r.status);return await r.json()}
- finally{clearTimeout(t)}
-}
-async function fetchText(url,ms=7000){
- const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),ms);
- try{const r=await fetch(url,{signal:ctl.signal});if(!r.ok)throw new Error(r.status);return await r.text()}
- finally{clearTimeout(t)}
-}
-/* Stooq 日線 CSV：取最後兩列收盤算漲跌；可能延遲或被 CORS 擋，失敗就標未取得 */
-async function stooqChange(symbol){
- const csv=await fetchText("https://stooq.com/q/d/l/?s="+encodeURIComponent(symbol)+"&i=d");
- const lines=csv.trim().split("\n").filter(l=>l && !l.startsWith("Date"));
- if(lines.length<2)throw new Error("no data");
- const close=l=>parseFloat(l.split(",")[4]);
- const last=close(lines[lines.length-1]),prev=close(lines[lines.length-2]);
- if(!isFinite(last)||!isFinite(prev)||prev===0)throw new Error("bad data");
- return (last/prev-1)*100;
-}
-async function yahooChange(symbol){
- const j=await fetchJSON("https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(symbol)+"?range=5d&interval=1d");
- const r=j.chart.result[0],closes=r.indicators.quote[0].close.filter(x=>x!==null);
- const last=r.meta.regularMarketPrice,prev=closes.length>=2?closes[closes.length-2]:r.meta.chartPreviousClose;
- if(!isFinite(last)||!isFinite(prev)||!prev)throw new Error("bad data");
- return (last/prev-1)*100;
-}
-async function usChange(yahooSym,stooqSym){
- try{return await yahooChange(yahooSym)}catch(e){return await stooqChange(stooqSym)}
-}
-async function btcChange(){
- try{const j=await fetchJSON("https://data-api.binance.vision/api/v3/ticker/24hr?symbol=BTCUSDT");return parseFloat(j.priceChangePercent)}
- catch(e){const j=await fetchJSON("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true");return j.bitcoin.usd_24h_change}
-}
-$("#fetchBtn").onclick=async()=>{
- $("#dataState").textContent="抓取中…";
- const jobs=[
-  ["btc",btcChange,"Binance/CoinGecko 即時"],
-  ["sox",()=>usChange("^SOX","^sox"),"Yahoo/Stooq（可能延遲）"],
-  ["nasdaq",()=>usChange("^IXIC","^ndq"),"Yahoo/Stooq（可能延遲）"],
-  ["spx",()=>usChange("^GSPC","^spx"),"Yahoo/Stooq（可能延遲）"],
-  ["tsmadr",()=>usChange("TSM","tsm.us"),"Yahoo/Stooq（可能延遲）"],
-  ["vix",()=>usChange("^VIX","^vix"),"Yahoo/Stooq（可能延遲）"]
- ];
+/* 自動行情：GitHub Actions 伺服器端抓取寫入同源 data.json，前端直接讀取（無 CORS 問題） */
+async function loadAutoData(){
+ $("#dataState").textContent="讀取自動行情中…";
+ let data=null,fromCache=false;
+ try{
+  const r=await fetch("data.json?v="+Date.now(),{cache:"no-store"});
+  if(!r.ok)throw new Error(r.status);
+  data=await r.json();LS.set("pf_data_cache",data);
+ }catch(e){
+  data=LS.get("pf_data_cache",null);fromCache=true;
+ }
+ if(!data||!data.factors){
+  $("#dataState").textContent="自動行情讀取失敗";
+  $("#staleWarn").textContent="data.json 讀取失敗且無快取，請稍後重新整理。";
+  return;
+ }
  let ok=0;
- await Promise.all(jobs.map(async([id,fn,src])=>{
-  try{const v=await fn();if(isFinite(v)){factorVals[id]=Math.round(v*100)/100;factorGot[id]=src;ok++}}
-  catch(e){ if(factorVals[id]===undefined){factorVals[id]=null;delete factorGot[id]} }
- }));
+ FACTORS.forEach(f=>{
+  const d=data.factors[f.id];
+  if(d&&d.change_pct!==null&&d.change_pct!==undefined&&isFinite(d.change_pct)){
+   factorVals[f.id]=Math.round(d.change_pct*100)/100;
+   factorGot[f.id]=(d.source||f.src)+(d.status==="stale"?"（舊值）":"");
+   if(d.status==="ok")ok++;
+  }else{factorVals[f.id]=null;factorGot[f.id]=d?(d.source+"："+d.status):"無資料"}
+ });
  saveFactors();renderFactors();
- $("#dataState").textContent=`已取得 ${ok}/${jobs.length} 項，其餘請手動輸入`;
- $("#dataTime").textContent="更新於台北時間 "+taipeiNow().toLocaleTimeString("zh-TW",{hour12:false});
-};
+ FACTORS.forEach(f=>{
+  const d=data.factors[f.id],el=document.getElementById("fmeta-"+f.id);
+  if(el&&d)el.textContent=(d.price!==null&&d.price!==undefined?"價格 "+d.price:"")+"・"+(d.status||"")+(d.note?"・"+d.note:"");
+ });
+ const upd=data.updated_at||"未知";
+ $("#dataState").textContent=`自動行情 ${ok}/${FACTORS.length} 項正常${fromCache?"（快取備援）":""}`;
+ $("#dataTime").textContent="資料更新於台北時間 "+upd;
+ const ageMin=data.updated_at_iso?(Date.now()-new Date(data.updated_at_iso).getTime())/60000:null;
+ $("#staleWarn").textContent=(ageMin!==null&&ageMin>60)
+  ?`提醒：行情資料已 ${Math.round(ageMin)} 分鐘未更新（GitHub 排程可能延遲），預測僅供參考。`:"";
+}
+$("#fetchBtn").onclick=loadAutoData;
+setInterval(loadAutoData,5*60*1000);
 function tickClock(){
  const n=taipeiNow();
  $("#nowTaipei").textContent=n.toLocaleString("zh-TW",{hour12:false});
@@ -495,7 +482,7 @@ setInterval(()=>{tickClock()},1000);
 setInterval(()=>{renderFactors()},10*60*1000); // 每10分鐘依時段重算權重
 
 function renderAll(){renderOverview();renderXray();renderEvents();renderDividend();renderJournal();renderHoldings();renderBriefSaved();renderFactors();tickClock()}
-renderAll();
+renderAll();loadAutoData();
 </script>
 </body>
 </html>
