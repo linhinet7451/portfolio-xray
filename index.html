@@ -529,6 +529,43 @@ if(!S.fc)S.fc={years:10,monthly:0,inflation:2,reinvest:1,period:5,manual:{}};
 if(!S.fc.period)S.fc.period=5;if(!S.fc.manual)S.fc.manual={};delete S.scn;delete S.yields;
 if(!S.predLog)S.predLog=[];
 let UPDATED='載入中';let DATA_OK=0,DATA_STALE='';
+/* BTC 24h 即時：前端每 60 秒直抓 Binance（備援 CoinGecko），其他行情維持 data.json 排程不變 */
+let BTC_FX=null,BTC_FX_SRC='';
+try{const c=JSON.parse(localStorage.getItem('pf_data_cache'));const fx=c?.holdings?.BTC?.fx_rate||c?.factors?.twd?.price;if(fx>0){BTC_FX=fx;BTC_FX_SRC='最後已知匯率（快取）'}}catch(e){}
+if(!BTC_FX){const v=parseFloat(localStorage.getItem('pf_usdtwd'));if(v>0){BTC_FX=v;BTC_FX_SRC='最後已知匯率'}}
+let BTC_LIVE={status:'loading',usd:null,change:null,priceTwd:null,source:'',at:null,fx:null,fxSrc:''};
+const btcTime=()=>BTC_LIVE.at?new Date(BTC_LIVE.at).toLocaleTimeString('zh-TW',{timeZone:'Asia/Taipei',hour12:false}):'—';
+function btcLiveLabel(){
+ if(BTC_LIVE.status==='ok')return `BTC 即時更新 ${btcTime()}（${BTC_LIVE.source}，每 60 秒；匯率 ${BTC_LIVE.fx}・${BTC_LIVE.fxSrc}）`;
+ if(BTC_LIVE.status==='fallback')return 'BTC 即時抓取失敗，目前顯示 data.json 的 BTC 值（非即時）';
+ return 'BTC 即時載入中…'}
+function updateHdrSub(){const sub=$('#hdrSub');if(!sub)return;
+ const btc=BTC_LIVE.status==='ok'?`BTC 即時 ${btcTime()}`:BTC_LIVE.status==='fallback'?'BTC 非即時（data.json）':'BTC 即時載入中';
+ sub.textContent='自動行情 '+DATA_OK+'/10・更新 '+UPDATED+'・'+btc+'・非投資建議'}
+function applyBtcLive(){if(BTC_LIVE.status!=='ok'||!(BTC_LIVE.priceTwd>0))return;
+ SEC.BTC.p=BTC_LIVE.priceTwd;SEC.BTC.d=BTC_LIVE.change;
+ const f=FACTORS.find(x=>x.id==='btc');if(f){f.v=Math.round(BTC_LIVE.change*100)/100;
+  f.src=`${BTC_LIVE.source} 即時・價格 $${fmt(BTC_LIVE.usd,2)}・更新 ${btcTime()}（每 60 秒）`}}
+async function fetchJsonTimeout(url,ms=8000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);
+ try{const r=await fetch(url,{cache:'no-store',signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+async function fetchBtcLive(){
+ let usd=null,change=null,source='';
+ try{const d=await fetchJsonTimeout('https://data-api.binance.vision/api/v3/ticker/24hr?symbol=BTCUSDT');
+  usd=parseFloat(d.lastPrice);change=parseFloat(d.priceChangePercent);source='Binance';
+  if(!(usd>0)||!isFinite(change))throw new Error('bad binance payload')}
+ catch(e){try{const d=await fetchJsonTimeout('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true');
+   usd=d?.bitcoin?.usd;change=d?.bitcoin?.usd_24h_change;source='CoinGecko';
+   if(!(usd>0)||!isFinite(change))throw new Error('bad coingecko payload')}
+  catch(e2){BTC_LIVE={...BTC_LIVE,status:'fallback'};updateHdrSub();
+   const bn=$('#btcNote');if(bn&&UI.tab==='holdings')render();return}}
+ const fx=BTC_FX||33.098,fxSrc=BTC_FX?BTC_FX_SRC:'最後已知匯率（預設）';
+ BTC_LIVE={status:'ok',usd,change,priceTwd:usd*fx,source,at:Date.now(),fx,fxSrc};
+ applyBtcLive();updateHdrSub();
+ /* 使用者正在輸入/開 modal 時不整頁重繪，只更新頁首總資產，避免打斷操作 */
+ const ae=document.activeElement,busy=ae&&['INPUT','TEXTAREA','SELECT'].includes(ae.tagName)||document.querySelector('#modal.on,#drawer.on');
+ if(busy){const t=totals();$('#hTotal').textContent=fmt(t.total)+' 元';
+  $('#hToday').innerHTML=`<span class="${cls(t.today)}">今日 ${sgn(t.today)}（${pct(t.today/(t.total-t.today),2)}）</span>`}
+ else render()}
 const UI={tab:'overview',plan:'div',market:'predict',hCat:'all',hView:'card',txF:'all',evF:'全部',range:9999,rb:'full',scn:'base',txAll:false};
 const OVR={};
 const sec=c=>SEC[c]||S.extra[c]||{n:c,cat:'stock',p:0,d:0};
@@ -695,7 +732,7 @@ function rHoldings(){const t=totals();const q=$('#hSearch').value.trim().toLower
  $('#costKpis').innerHTML=kpi('總成本（不含現金）',fmt(t.cost)+' 元','')+kpi('對應總市值',fmt(t.mv)+' 元',`含現金總資產 ${fmt(t.total)}`)+kpi('成本部位損益',sgn(t.unreal)+' 元','報酬率 '+pct(t.cost?t.unreal/t.cost:0),cls(t.unreal))+kpi('行情更新時間',UPDATED,'GitHub Actions 每 15 分鐘');
  $('#retRank').innerHTML=[...known].sort((a,b)=>b.ret-a.ret).map((p,i)=>`<div class="brow"><span>${i+1}. ${p.code}</span><div class="bar"><i style="width:${Math.min(100,Math.abs(p.ret)*100)}%;background:${p.ret>=0?'var(--up)':'var(--down)'}"></i></div><span class="r ${cls(p.ret)}">${pct(p.ret)}・${sgn(p.pl)}</span></div>`).join('');
  $('#beRank').innerHTML=[...known].sort((a,b)=>(b.cost/b.mv)-(a.cost/a.mv)).map(p=>`<div class="brow"><span>${p.code}</span><span class="small muted">${p.pl<0?'還需漲':'緩衝'}</span><span class="r ${p.pl<0?'down':'up'}">${pp(Math.abs(p.cost/p.mv-1))}</span></div>`).join('');
- const btcP=t.open.find(p=>p.code==='BTC');if(btcP)$('#btcNote').textContent=`BTC：持有 ${btcP.qty} 顆，平均成本 ${fmt(btcP.avg)} 元/顆，現價約 ${fmt(btcP.p)} 元，報酬率 ${pct(btcP.ret)}${btcP.pl<0?'，還需漲約 '+pp(btcP.cost/btcP.mv-1)+' 才回到成本價':''}。`;
+ const btcP=t.open.find(p=>p.code==='BTC');if(btcP)$('#btcNote').textContent=`BTC：持有 ${btcP.qty} 顆，平均成本 ${fmt(btcP.avg)} 元/顆，現價約 ${fmt(btcP.p)} 元，報酬率 ${pct(btcP.ret)}${btcP.pl<0?'，還需漲約 '+pp(btcP.cost/btcP.mv-1)+' 才回到成本價':''}。${btcLiveLabel()}。`;
 }
 
 function rPerf(){const t=totals();setSeg('#pRange',UI.range);if(HIST.days.length<2){$('#pStats').innerHTML='<div class="empty">history.json 載入中或尚無資料</div>';$('#pChart').innerHTML='';$('#pBreak').innerHTML='';$('#pContrib').innerHTML='';return}const N=HIST.days.length,s=Math.max(0,N-1-UI.range);
@@ -1004,7 +1041,7 @@ document.addEventListener('change',e=>{const t=e.target;
  if(['glTarget','glYrs','glScn'].includes(t.id))rGoal();
 });
 $('#btnSettings').onclick=()=>openDrawer();
-$('#btnRefresh').onclick=async()=>{const b=$('#btnRefresh');b.style.transition='transform .6s';b.style.transform='rotate(360deg)';await loadAutoData();await loadHistory();await loadActuals();setTimeout(()=>{b.style.transition='';b.style.transform=''},650);toast('行情已更新：'+UPDATED)};
+$('#btnRefresh').onclick=async()=>{const b=$('#btnRefresh');b.style.transition='transform .6s';b.style.transform='rotate(360deg)';await loadAutoData();await fetchBtcLive();await loadHistory();await loadActuals();setTimeout(()=>{b.style.transition='';b.style.transform=''},650);toast('行情已更新：'+UPDATED)};
 $('#prReset').onclick=()=>{Object.keys(OVR).forEach(k=>delete OVR[k]);$$('[data-ovr]').forEach(i=>i.value='');rPredict()};
 $('#evAdd').onclick=()=>{const d=parseDate($('#evDate').value),ti=$('#evTitle').value.trim();let ok=setErr('evDate',d?'':'格式 YYYY/MM/DD');ok=setErr('evTitle',ti?'':'請輸入標題')&&ok;if(!ok)return;
  S.events.push({id:uid(),date:d,cat:$('#evCat').value,title:ti,note:$('#evNote').value.trim(),bell:$('#evBell').checked,auto:false});save();$('#evTitle').value='';$('#evNote').value='';rEvents();toast('已新增事件')};
@@ -1030,10 +1067,14 @@ async function loadAutoData(){let data=null,fromCache=false;
   if(d&&d.change_pct!=null&&isFinite(d.change_pct)){f.v=Math.round(d.change_pct*100)/100;f.src=(d.source||f.src)+(d.price!=null?'・價格 '+fmt(d.price,2):'')+(d.status==='stale'?'（舊值）':'');if(d.status==='ok')DATA_OK++}
   else{f.v=null;f.src=d?(d.source+'：'+d.status):'無資料'}});
  if(data.holdings)Object.entries(data.holdings).forEach(([code,h])=>{if(SEC[code]&&h.price_twd!=null&&isFinite(h.price_twd)){SEC[code].p=h.price_twd;SEC[code].d=h.change_pct??0}});
+ const fxNew=data.holdings?.BTC?.fx_rate||data.factors?.twd?.price;
+ if(fxNew>0){BTC_FX=fxNew;BTC_FX_SRC='data.json USD/TWD';try{localStorage.setItem('pf_usdtwd',String(fxNew))}catch(e){}
+  if(BTC_LIVE.status==='ok'&&BTC_LIVE.usd>0){BTC_LIVE.fx=fxNew;BTC_LIVE.fxSrc=BTC_FX_SRC;BTC_LIVE.priceTwd=BTC_LIVE.usd*fxNew}}
+ applyBtcLive(); /* data.json 的 BTC 較舊，即時值優先，不被每 5 分鐘重讀覆蓋 */
  UPDATED=data.updated_at||'未知';
  const ageMin=data.updated_at_iso?(Date.now()-new Date(data.updated_at_iso).getTime())/60000:null;
  DATA_STALE=(ageMin!=null&&ageMin>60)?`提醒：行情資料已 ${Math.round(ageMin)} 分鐘未更新（GitHub 排程可能延遲）。`:(fromCache?'目前使用快取備援資料。':'');
- const sub=$('#hdrSub');if(sub)sub.textContent='自動行情 '+DATA_OK+'/10・更新 '+UPDATED+'・非投資建議';
+ updateHdrSub();
  const p=predict();
  if(p.has){const ex=S.predLog.find(r=>r.date===TODAY);if(ex)ex.prob=p.prob;else S.predLog.push({date:TODAY,prob:p.prob});S.predLog=S.predLog.slice(-90);save()}
  render()}
@@ -1050,8 +1091,9 @@ async function loadActuals(){let a=null;
  catch(e){try{a=JSON.parse(localStorage.getItem('pf_actuals_cache'))}catch(_){}}
  if(a&&a.holdings){ACT={holdings:a.holdings,updated:a.updated_at||''};render()}}
 document.addEventListener('click',e=>{if(e.target.id==='fcManualReset'){S.fc.manual={};save();rFuture();toast('已還原為實際年化')}});
-applySettings();go(location.hash.slice(1)||'overview');loadAutoData();loadHistory();loadActuals();
+applySettings();go(location.hash.slice(1)||'overview');loadAutoData();loadHistory();loadActuals();fetchBtcLive();
 setInterval(loadAutoData,5*60*1000);
+setInterval(fetchBtcLive,60*1000); /* BTC 24h：每 60 秒前端直抓，其他行情排程不變 */
 </script>
 </body>
 </html>
