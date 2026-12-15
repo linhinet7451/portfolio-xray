@@ -11,14 +11,14 @@
 5. **決策日誌＋覆盤**：新增／刪除交易決策紀錄，localStorage 保存。
 6. **明日台股漲跌預測（晚間版）**：美股、費半、台指夜盤、台積電 ADR、匯率、BTC、VIX、原油加權評分，輸出上漲機率、漲跌幅區間、信心度與各因素貢獻；權重依台北時間浮動。僅供參考，非投資建議。
 
-持股明細可編輯市值／未實現損益，保存在瀏覽器 localStorage，自動重算。
+持股明細以股數 × 平均成本為核心（VOO 6 股／平均成本 18,223.17 元），可編輯股數與平均成本，保存在瀏覽器 localStorage；市值、損益、報酬率、回本距離由自動現價計算，另有成本視角區塊（總成本 vs 總市值、報酬率排行、回本距離排行）。
 
 ## 自動行情（不需手動輸入）
 
 沿用 twstock-ai-data 模式：GitHub Actions 伺服器端抓取 → 產出 `data.json` commit 回 repo → GitHub Pages 前端 fetch 同源 `data.json`（加時間版本字串防快取），避開瀏覽器 CORS。讀取失敗時前端用上次成功快取備援，資料逾 60 分鐘未更新會顯示提醒。
 
 - 排程：`.github/workflows/update-data.yml`，週一至五台北 15:07～翌日 08:52 每 15 分鐘（避開整點高峰，GitHub 排程仍可能延遲），也可手動觸發。公開 repo Actions 免費；每 15 分鐘 commit 會累積歷史，可比照 twstock-ai-data 加每月 squash。
-- 腳本：`scripts/fetch_data.py`（純標準函式庫）。單一因素失敗保留上次值並標示 stale/failed，不讓 workflow 失敗。
+- 腳本：`scripts/fetch_data.py`（純標準函式庫）。除預測 10 因素外，另抓持股現價寫入 `data.json` 的 `holdings` 區：台股 ETF 用 Yahoo `.TW` 代號、TSLA/QQQ/VOO 美元價 × USD/TWD 匯率、BTC 用 Binance BTCUSDT × 匯率。單一因素或單檔失敗保留上次值並標示 stale/failed，不讓 workflow 失敗。
 - 來源：台指期夜盤＝TradingView TAIFEX 近月合約（延遲約 15 分鐘；期交所 MIS API 實測 HTTP 520、Yahoo 無台指期代號，備援為期交所 OpenAPI 每日盤後）；費半＝Yahoo SMH 代理 ^SOX、Nasdaq＝NQ=F、S&P 500＝ES=F（指數盤前不更新，期貨/ETF 含盤前）；台積電 ADR＝Yahoo TSM；BTC＝Binance；美元指數 DX-Y.NYB、台幣 TWD=X、VIX ^VIX、原油 CL=F 皆 Yahoo 伺服器端抓取。
 - 滑桿僅保留為摺疊的進階覆寫，正常使用不需手動輸入。
 

@@ -52,10 +52,10 @@ footer{color:var(--mut);font-size:13px;padding:20px 16px 40px;max-width:1080px;m
 <header>
 <h1>投資組合作戰室</h1>
 <div class="sub">持股穿透 X 光・事件雷達・AI 每日簡報・配息現金流・決策日誌・明日漲跌預測<br>
-資料基準：2026-12-15 持股截圖（可自行編輯更新）。本頁僅供個人紀錄與參考，<b>非投資建議</b>。</div>
+資料基準：2026-12-15 持股截圖與股數／平均成本，現價由自動行情更新（可自行編輯股數與成本）。本頁僅供個人紀錄與參考，<b>非投資建議</b>。</div>
 </header>
 <nav>
-<a href="#overview">總覽</a><a href="#xray">穿透 X 光</a><a href="#events">事件雷達</a><a href="#brief">每日簡報</a><a href="#dividend">配息現金流</a><a href="#journal">決策日誌</a><a href="#predict">明日預測</a><a href="#holdings">持股明細</a>
+<a href="#overview">總覽</a><a href="#costview">成本視角</a><a href="#xray">穿透 X 光</a><a href="#events">事件雷達</a><a href="#brief">每日簡報</a><a href="#dividend">配息現金流</a><a href="#journal">決策日誌</a><a href="#predict">明日預測</a><a href="#holdings">持股明細</a>
 </nav>
 <main>
 
@@ -64,6 +64,15 @@ footer{color:var(--mut);font-size:13px;padding:20px 16px 40px;max-width:1080px;m
 <div class="grid" id="kpis"></div>
 <p class="small mut" id="overviewNote"></p>
 <h3>配置比例</h3><div id="allocBars"></div>
+</section>
+
+<section id="costview">
+<h2>成本視角</h2>
+<p class="small mut">以股數 × 平均成本為核心：總成本、報酬率與回本距離。現價來自自動行情（data.json），抓不到時用 2026-12-15 截圖市值推算的參考價並標示。總成本統計不含現金。</p>
+<div class="grid" id="costKpis"></div>
+<h3>報酬率排行</h3><div id="retRank"></div>
+<h3>回本距離排行</h3><div id="beRank"></div>
+<p class="note" id="btcNote"></p>
 </section>
 
 <section id="xray">
@@ -141,7 +150,7 @@ footer{color:var(--mut);font-size:13px;padding:20px 16px 40px;max-width:1080px;m
 
 <section id="holdings">
 <h2>持股明細（可編輯）</h2>
-<p class="small mut">修改市值或未實現損益後按「保存」，總覽、穿透、配息會自動重算。保存在 localStorage。</p>
+<p class="small mut">核心資料是<b>股數 × 平均成本</b>；市值與損益由自動現價計算（行情更新時間見明日預測區，抓不到時用截圖參考價）。修改股數或平均成本後按「保存」，總覽、成本視角、穿透、配息會自動重算。保存在 localStorage。</p><p class="small mut" id="holdPriceTime"></p>
 <div style="overflow-x:auto"><table id="holdTable"></table></div>
 <p><button id="holdSave">保存持股</button> <button class="ghost" id="holdReset">還原 2026-12-15 截圖資料</button></p>
 </section>
@@ -156,21 +165,48 @@ const pct=(n,d=1)=>(n>=0?"+":"")+n.toFixed(d)+"%";
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 const DEFAULT_HOLDINGS=[
-{code:"00631L",name:"元大台灣50正2",group:"台股槓桿",value:1522440,pnl:125250,lev:2},
-{code:"0050",name:"元大台灣50",group:"台股大盤",value:765000,pnl:325260,lev:1},
-{code:"00918",name:"大華優利高填息30",group:"台股高股息",value:613360,pnl:79640,lev:1},
-{code:"006208",name:"富邦台50",group:"台股大盤",value:574200,pnl:255780,lev:1},
-{code:"0056",name:"元大高股息",group:"台股高股息",value:519600,pnl:50880,lev:1},
-{code:"BTC",name:"比特幣",group:"加密貨幣",value:518480,pnl:-409344,lev:1},
-{code:"00692",name:"富邦公司治理",group:"台股高股息",value:216900,pnl:119310,lev:1},
-{code:"TSLA",name:"特斯拉",group:"美股",value:159492,pnl:2579,lev:1},
-{code:"CASH",name:"現金",group:"現金",value:150000,pnl:0,lev:1},
-{code:"VOO",name:"Vanguard S&P 500",group:"美股",value:128079,pnl:18740,lev:1},
-{code:"QQQ",name:"Invesco QQQ",group:"美股",value:63067,pnl:3643,lev:1},
-{code:"00645",name:"富邦日本東証",group:"日本",value:53900,pnl:5000,lev:1},
-{code:"00685L",name:"群益臺灣加權正2",group:"台股槓桿",value:34150,pnl:-6050,lev:2}
+{code:"00631L",name:"元大台灣50正2",group:"台股槓桿",qty:71983,avgCost:19.41,refPrice:21.15,value:1522440,pnl:125250,lev:2},
+{code:"0050",name:"元大台灣50",group:"台股大盤",qty:9000,avgCost:48.86,refPrice:85,value:765000,pnl:325260,lev:1},
+{code:"00918",name:"大華優利高填息30",group:"台股高股息",qty:22000,avgCost:24.26,refPrice:27.88,value:613360,pnl:79640,lev:1},
+{code:"006208",name:"富邦台50",group:"台股大盤",qty:3000,avgCost:106.14,refPrice:191.4,value:574200,pnl:255780,lev:1},
+{code:"0056",name:"元大高股息",group:"台股高股息",qty:12000,avgCost:39.06,refPrice:43.3,value:519600,pnl:50880,lev:1},
+{code:"BTC",name:"比特幣",group:"加密貨幣",qty:0.34572451,avgCost:2683128.38,refPrice:1499691,value:518480,pnl:-409344,lev:1},
+{code:"00692",name:"富邦公司治理",group:"台股高股息",qty:3000,avgCost:32.53,refPrice:72.3,value:216900,pnl:119310,lev:1},
+{code:"TSLA",name:"特斯拉",group:"美股",qty:13,avgCost:12070.22,refPrice:12268.62,value:159492,pnl:2579,lev:1},
+{code:"CASH",name:"現金",group:"現金",qty:null,avgCost:null,refPrice:null,value:150000,pnl:0,lev:1},
+{code:"VOO",name:"Vanguard S&P 500",group:"美股",qty:6,avgCost:18223.17,refPrice:21346.5,value:128079,pnl:18740,lev:1},
+{code:"QQQ",name:"Invesco QQQ",group:"美股",qty:3,avgCost:19807.75,refPrice:21022.33,value:63067,pnl:3643,lev:1},
+{code:"00645",name:"富邦日本東証",group:"日本",qty:1000,avgCost:48.90,refPrice:53.9,value:53900,pnl:5000,lev:1},
+{code:"00685L",name:"群益臺灣加權正2",group:"台股槓桿",qty:5000,avgCost:8.04,refPrice:6.83,value:34150,pnl:-6050,lev:2}
 ];
-let holdings=LS.get("pf_holdings",DEFAULT_HOLDINGS);
+let holdings=LS.get("pf_holdings",null);
+if(!holdings){holdings=JSON.parse(JSON.stringify(DEFAULT_HOLDINGS))}
+else{ /* 舊版 localStorage 無股數成本：以預設值補齊，保留使用者改過的市值/損益 */
+ holdings=holdings.map(h=>{const d=DEFAULT_HOLDINGS.find(x=>x.code===h.code)||{};
+  return Object.assign({},d,h,{qty:(h.qty!==undefined&&h.qty!==null)?h.qty:d.qty,avgCost:(h.avgCost!==undefined&&h.avgCost!==null)?h.avgCost:d.avgCost,refPrice:d.refPrice,note:d.note})});
+ DEFAULT_HOLDINGS.forEach(d=>{if(!holdings.find(h=>h.code===d.code))holdings.push(JSON.parse(JSON.stringify(d)))});
+}
+let autoPrices={}; /* code -> {price_twd,change_pct,source,status}，來自 data.json */
+let autoPriceTime="";
+function priceOf(h){
+ const a=autoPrices[h.code];
+ if(a&&a.price_twd!==null&&a.price_twd!==undefined&&isFinite(a.price_twd))
+  return{price:a.price_twd,label:(a.status==="stale"?"自動行情（舊值）":"自動行情"),chg:a.change_pct};
+ if(h.refPrice)return{price:h.refPrice,label:"截圖參考價",chg:null};
+ return{price:null,label:"—",chg:null};
+}
+function recalcHoldings(){
+ holdings.forEach(h=>{
+  if(h.qty&&h.avgCost){const{price}=priceOf(h);
+   if(price){h.value=h.qty*price;h.pnl=h.value-h.qty*h.avgCost}}
+ });
+}
+function costOf(h){return(h.qty&&h.avgCost)?h.qty*h.avgCost:null}
+function retOf(h){const{price}=priceOf(h);return(price&&h.avgCost)?(price/h.avgCost-1)*100:null}
+function breakevenOf(h){ /* 回本需漲%：正值=還需漲這麼多才回本；負值=已高於成本的緩衝 */
+ const{price}=priceOf(h);return(price&&h.avgCost)?(h.avgCost/price-1)*100:null}
+const fmtPrice=(h,price)=>price===null||price===undefined?"—":(h.code==="BTC"?fmt(price):price.toLocaleString("zh-TW",{minimumFractionDigits:2,maximumFractionDigits:2}));
+
 
 /* 穿透估算權重：tsmc, elec(電子非台積電), fin(金融), otherTW, us, jp, btc, cash；合計約1 */
 const LOOK={
@@ -191,8 +227,11 @@ function renderOverview(){
  const{v,p}=totals();
  const twEff=holdings.filter(h=>h.group.startsWith("台股")).reduce((a,h)=>a+h.value*h.lev,0)/v*100;
  const cash=(holdings.find(h=>h.code==="CASH")||{value:0}).value/v*100;
+ const knownCost=holdings.reduce((a,h)=>a+(costOf(h)||0),0);
+ const knownVal=holdings.filter(h=>costOf(h)).reduce((a,h)=>a+h.value,0);
  $("#kpis").innerHTML=`
  <div class="kpi"><span>總市值</span><b>${fmt(v)} 元</b></div>
+ <div class="kpi"><span>總成本（不含現金）</span><b>${fmt(knownCost)} 元</b><span>對應市值 ${fmt(knownVal)} 元</span></div>
  <div class="kpi"><span>未實現損益</span><b class="${p>=0?"up":"dn"}">${p>=0?"+":""}${fmt(p)} 元</b></div>
  <div class="kpi"><span>有效台股曝險（含正2）</span><b>${twEff.toFixed(1)}%</b></div>
  <div class="kpi"><span>現金比例</span><b>${cash.toFixed(1)}%</b></div>`;
@@ -200,6 +239,28 @@ function renderOverview(){
  const groups={};holdings.forEach(h=>groups[h.group]=(groups[h.group]||0)+h.value);
  $("#allocBars").innerHTML=Object.entries(groups).sort((a,b)=>b[1]-a[1]).map(([g,val],i)=>{
   const r=val/v*100;return `<div class="row small"><span>${g}</span><span>${fmt(val)} 元・${r.toFixed(1)}%</span></div><div class="bar"><i style="width:${r}%;background:${COLORS[i%COLORS.length]}"></i></div>`}).join("");
+}
+function renderCostView(){
+ const known=holdings.filter(h=>costOf(h));
+ const tc=known.reduce((a,h)=>a+costOf(h),0),tv=known.reduce((a,h)=>a+h.value,0);
+ const{v}=totals();
+ $("#costKpis").innerHTML=`
+ <div class="kpi"><span>總成本（已知股數）</span><b>${fmt(tc)} 元</b><span>不含現金</span></div>
+ <div class="kpi"><span>對應總市值</span><b>${fmt(tv)} 元</b><span>含 VOO/現金總市值 ${fmt(v)} 元</span></div>
+ <div class="kpi"><span>成本部位損益</span><b class="${tv-tc>=0?"up":"dn"}">${tv-tc>=0?"+":""}${fmt(tv-tc)} 元</b><span>報酬率 ${pct((tv/tc-1)*100)}</span></div>
+ <div class="kpi"><span>行情更新時間</span><b style="font-size:15px">${autoPriceTime||"尚未載入自動行情"}</b><span>抓不到時用截圖參考價</span></div>`;
+ const byRet=[...known].sort((a,b)=>retOf(b)-retOf(a));
+ $("#retRank").innerHTML=byRet.map((h,i)=>{const r=retOf(h);
+  return `<div class="row small"><span>${i+1}. ${h.code} ${h.name}</span><span class="${r>=0?"up":"dn"}"><b>${pct(r)}</b>・${h.pnl>=0?"+":""}${fmt(h.pnl)} 元</span></div>`}).join("");
+ const byBe=[...known].sort((a,b)=>breakevenOf(b)-breakevenOf(a));
+ $("#beRank").innerHTML=byBe.map(h=>{const be=breakevenOf(h);
+  const txt=be>0?`還需漲 <b>${be.toFixed(1)}%</b> 才回本`:`已高於成本，緩衝 ${(Math.abs(be)).toFixed(1)}%`;
+  return `<div class="row small"><span>${h.code} ${h.name}</span><span class="${be>0?"dn":"up"}">${txt}</span></div>`}).join("");
+ const btc=holdings.find(h=>h.code==="BTC");
+ if(btc){const be=breakevenOf(btc),{price,label}=priceOf(btc);
+  $("#btcNote").textContent=`BTC：持有 ${btc.qty} 顆，平均成本 ${fmt(btc.avgCost)} 元/顆，現價約 ${fmt(price)} 元（${label}），報酬率 ${pct(retOf(btc))}，還需漲約 ${be.toFixed(1)}% 才回到成本價。`;}
+ const el=$("#holdPriceTime");
+ if(el)el.textContent=autoPriceTime?("持股現價更新於台北時間 "+autoPriceTime+"（自動行情）"):"尚未載入自動行情，現價以截圖參考價計算。";
 }
 function renderXray(){
  const{v}=totals();const exp={};
@@ -299,23 +360,33 @@ $("#jAdd").onclick=()=>{
 /* ---------- 持股明細 ---------- */
 function renderHoldings(){
  const{v}=totals();
- $("#holdTable").innerHTML="<tr><th>標的</th><th>市值（元）</th><th>未實現損益</th><th>比例</th><th>報酬率*</th></tr>"+
+ $("#holdTable").innerHTML="<tr><th>標的</th><th>股數</th><th>平均成本（元）</th><th>總成本</th><th>現價（元）</th><th>市值</th><th>未實現損益</th><th>報酬率</th><th>回本距離</th><th>佔比</th></tr>"+
  holdings.map((h,i)=>{
-  const cost=h.value-h.pnl,ret=cost>0?h.pnl/cost*100:0;
-  return `<tr><td>${h.code}<br><span class="small mut">${h.name}</span></td>
-  <td><input type="number" data-hv="${i}" value="${h.value}" style="min-width:110px"></td>
-  <td><input type="number" data-hp="${i}" value="${h.pnl}" style="min-width:110px"></td>
-  <td>${(h.value/v*100).toFixed(1)}%</td><td class="${ret>=0?"up":"dn"}">${pct(ret)}</td></tr>`}).join("")+
- '<tr><td colspan="5" class="small mut" style="text-align:left">*報酬率以「市值－未實現損益」推算成本，未含已領配息與手續費。</td></tr>';
+  const{price,label,chg}=priceOf(h),cost=costOf(h),ret=retOf(h),be=breakevenOf(h);
+  const editable=h.code!=="CASH";
+  const beTxt=be===null?"—":(be>0?`需漲 ${be.toFixed(1)}%`:`緩衝 ${Math.abs(be).toFixed(1)}%`);
+  return `<tr><td>${h.code}<br><span class="small mut">${h.name}${h.note?"・"+h.note:""}</span></td>
+  <td>${editable?`<input type="number" step="any" data-hq="${i}" value="${h.qty===null?"":h.qty}" placeholder="待補" style="min-width:90px">`:"—"}</td>
+  <td>${editable?`<input type="number" step="any" data-hc="${i}" value="${h.avgCost===null?"":h.avgCost}" placeholder="待補" style="min-width:100px">`:"—"}</td>
+  <td>${cost?fmt(cost):"—"}</td>
+  <td>${fmtPrice(h,price)}<br><span class="small mut">${label}${chg!==null&&chg!==undefined?"・"+pct(chg,2):""}</span></td>
+  <td>${fmt(h.value)}</td>
+  <td class="${h.pnl>=0?"up":"dn"}">${h.pnl>=0?"+":""}${fmt(h.pnl)}</td>
+  <td class="${ret===null?"":ret>=0?"up":"dn"}">${ret===null?"—":pct(ret)}</td>
+  <td class="${be===null?"":be>0?"dn":"up"}">${beTxt}</td>
+  <td>${(h.value/v*100).toFixed(1)}%</td></tr>`}).join("")+
+ '<tr><td colspan="10" class="small mut" style="text-align:left">回本距離：虧損部位顯示還需漲多少 % 才回到平均成本；獲利部位顯示現價高於成本的緩衝幅度。</td></tr>';
 }
 $("#holdSave").onclick=()=>{
  holdings.forEach((h,i)=>{
-  h.value=parseFloat(document.querySelector(`[data-hv="${i}"]`).value)||0;
-  h.pnl=parseFloat(document.querySelector(`[data-hp="${i}"]`).value)||0;
+  const q=document.querySelector(`[data-hq="${i}"]`),c=document.querySelector(`[data-hc="${i}"]`);
+  if(q)h.qty=q.value===""?null:parseFloat(q.value);
+  if(c)h.avgCost=c.value===""?null:parseFloat(c.value);
  });
+ recalcHoldings();
  LS.set("pf_holdings",holdings);renderAll();alert("已保存並重算");
 };
-$("#holdReset").onclick=()=>{holdings=JSON.parse(JSON.stringify(DEFAULT_HOLDINGS));LS.set("pf_holdings",holdings);renderAll()};
+$("#holdReset").onclick=()=>{holdings=JSON.parse(JSON.stringify(DEFAULT_HOLDINGS));recalcHoldings();LS.set("pf_holdings",holdings);renderAll()};
 
 /* ---------- 每日簡報 ---------- */
 function renderBriefSaved(){
@@ -460,7 +531,10 @@ async function loadAutoData(){
    if(d.status==="ok")ok++;
   }else{factorVals[f.id]=null;factorGot[f.id]=d?(d.source+"："+d.status):"無資料"}
  });
- saveFactors();renderFactors();
+ saveFactors();
+ if(data.holdings){autoPrices=data.holdings;autoPriceTime=data.updated_at||"";recalcHoldings();
+  renderOverview();renderCostView();renderXray();calcDividend();renderHoldings();}
+ renderFactors();
  FACTORS.forEach(f=>{
   const d=data.factors[f.id],el=document.getElementById("fmeta-"+f.id);
   if(el&&d)el.textContent=(d.price!==null&&d.price!==undefined?"價格 "+d.price:"")+"・"+(d.status||"")+(d.note?"・"+d.note:"");
@@ -481,7 +555,7 @@ function tickClock(){
 setInterval(()=>{tickClock()},1000);
 setInterval(()=>{renderFactors()},10*60*1000); // 每10分鐘依時段重算權重
 
-function renderAll(){renderOverview();renderXray();renderEvents();renderDividend();renderJournal();renderHoldings();renderBriefSaved();renderFactors();tickClock()}
+function renderAll(){recalcHoldings();renderOverview();renderCostView();renderXray();renderEvents();renderDividend();renderJournal();renderHoldings();renderBriefSaved();renderFactors();tickClock()}
 renderAll();loadAutoData();
 </script>
 </body>
