@@ -1,6 +1,6 @@
 # 投資組合作戰室
 
-單檔靜態網站（`index.html`），可直接部署到 GitHub Pages，不需後端、不需 API key。
+單檔靜態網站（`index.html`，v2 版面：總覽／持股／績效／穿透／規劃／市場／日誌分頁，手機底部導覽），可直接部署到 GitHub Pages，不需後端、不需 API key。舊版 localStorage（pf_holdings/pf_events/pf_journal/pf_briefs/pf_yields/pf_future）首次開啟會自動遷移。
 
 ## 功能
 
