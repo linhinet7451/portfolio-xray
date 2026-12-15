@@ -26,11 +26,13 @@ jobs:
           python-version: "3.12"
       - name: 抓取預測因素行情
         run: python3 scripts/fetch_data.py
+      - name: 更新資產時間軸（每日第一班才重抓，其餘跳過）
+        run: python3 scripts/fetch_history.py --if-stale
       - name: Commit 資料
         run: |
           git config user.name "portfolio-data-bot"
           git config user.email "actions@github.com"
-          git add data.json
+          git add data.json history.json
           if git diff --cached --quiet; then
             echo "無資料變動，不 commit"
           else
