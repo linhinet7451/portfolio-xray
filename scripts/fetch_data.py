@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""伺服器端抓取明日漲跌預測因素，寫入 data.json。
+"""伺服器端抓取明日漲跌預測因素與持股現價，寫入 data.json。
 
 設計（沿用 twstock-ai-data 模式）：GitHub Actions 定時執行本腳本，
 產出 data.json commit 回 repo，GitHub Pages 前端 fetch 同源 data.json，
@@ -155,15 +155,78 @@ def factor_defs(now):
     ]
 
 
+
+# ---------- 持股現價 ----------
+# 台股 ETF 用 Yahoo .TW 代號（伺服器端）；美股美元價 x USD/TWD 匯率換算台幣；
+# BTC 用 Binance BTCUSDT x 匯率。VOO 無股數成本資料仍抓現價供參考。
+HOLDING_DEFS = [
+    ("00631L", "00631L.TW", "TWD"), ("0050", "0050.TW", "TWD"),
+    ("00918", "00918.TW", "TWD"), ("006208", "006208.TW", "TWD"),
+    ("0056", "0056.TW", "TWD"), ("00692", "00692.TW", "TWD"),
+    ("00645", "00645.TW", "TWD"), ("00685L", "00685L.TW", "TWD"),
+    ("TSLA", "TSLA", "USD"), ("QQQ", "QQQ", "USD"), ("VOO", "VOO", "USD"),
+    ("BTC", "BTCUSDT", "BTC"),
+]
+
+
+def fetch_holdings(now, fx_rate, prev_holdings):
+    """抓每檔持股現價（台幣）。失敗保留舊值標 stale，無舊值標 failed。"""
+    holdings = {}
+    for code, symbol, kind in HOLDING_DEFS:
+        try:
+            if kind == "BTC":
+                got = binance_btc()
+                native, chg, mt = got["price"], got["change_pct"], got.get("market_time")
+                source = "Binance BTCUSDT x USD/TWD 匯率"
+            else:
+                got = yahoo(symbol)
+                native, chg, mt = got["price"], got["change_pct"], got.get("market_time")
+                source = f"Yahoo {symbol}" + (" x USD/TWD 匯率" if kind == "USD" else "（台幣）")
+            if kind == "TWD":
+                price_twd, fx_used = native, None
+            else:
+                if not fx_rate:
+                    raise ValueError("USD/TWD 匯率未取得，無法換算台幣現價")
+                price_twd, fx_used = native * fx_rate, fx_rate
+            holdings[code] = {
+                "price_twd": round(float(price_twd), 4),
+                "price_native": round(float(native), 4),
+                "currency": "TWD" if kind == "TWD" else "USD",
+                "fx_rate": fx_used,
+                "change_pct": chg, "source": source, "status": "ok",
+                "market_time": mt, "note": "", "fetched_at": now.isoformat(),
+            }
+            print(f"[ok] holding {code}: TWD {price_twd:,.2f} ({chg:+.3f}%) {source}")
+        except Exception as e:  # noqa: BLE001 - 單檔失敗不中斷
+            print(f"[fail] holding {code}: {e}", file=sys.stderr)
+            old = prev_holdings.get(code)
+            if old and old.get("price_twd") is not None:
+                old = dict(old)
+                old["status"] = "stale"
+                old["note"] = (old.get("note", "") + " 本次抓取失敗，保留上次值").strip()
+                holdings[code] = old
+            else:
+                holdings[code] = {
+                    "price_twd": None, "price_native": None,
+                    "currency": "TWD" if kind == "TWD" else "USD", "fx_rate": None,
+                    "change_pct": None, "source": f"Yahoo {symbol}" if kind != "BTC" else "Binance BTCUSDT",
+                    "status": "failed", "market_time": None,
+                    "note": f"抓取失敗：{e}", "fetched_at": now.isoformat(),
+                }
+    return holdings
+
+
 def main():
     now = datetime.now(TAIPEI)
-    prev = {}
+    prev, prev_holdings = {}, {}
     if os.path.exists(OUT):
         try:
             with open(OUT, encoding="utf-8") as f:
-                prev = json.load(f).get("factors", {})
+                old_data = json.load(f)
+                prev = old_data.get("factors", {})
+                prev_holdings = old_data.get("holdings", {})
         except Exception:
-            prev = {}
+            prev, prev_holdings = {}, {}
 
     factors = {}
     for fid, name, fn, source in factor_defs(now):
@@ -202,13 +265,17 @@ def main():
                                 "market_time": None, "note": f"抓取失敗：{e}",
                                 "fetched_at": now.isoformat()}
 
+    fx_rate = (factors.get("twd") or {}).get("price")
+    holdings = fetch_holdings(now, fx_rate, prev_holdings)
+
     data = {"updated_at": now.strftime("%Y-%m-%d %H:%M:%S"),
             "updated_at_iso": now.isoformat(),
-            "timezone": "Asia/Taipei", "factors": factors}
+            "timezone": "Asia/Taipei", "factors": factors, "holdings": holdings}
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
     ok = sum(1 for v in factors.values() if v["status"] == "ok")
-    print(f"data.json 已寫入：{ok}/{len(factors)} 項 ok，更新時間 {data['updated_at']}（台北）")
+    hok = sum(1 for v in holdings.values() if v["status"] == "ok")
+    print(f"data.json 已寫入：因素 {ok}/{len(factors)} ok、持股現價 {hok}/{len(holdings)} ok，更新時間 {data['updated_at']}（台北）")
     return 0  # 永遠成功，避免 workflow 因單一來源失敗而紅燈
 
 
