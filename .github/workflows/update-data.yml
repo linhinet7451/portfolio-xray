@@ -1,0 +1,39 @@
+name: 明日預測行情自動更新
+# 沿用 twstock-ai-data 模式：Actions 伺服器端抓取 -> 產出 data.json commit 回本 repo
+# -> GitHub Pages 前端 fetch 同源 data.json（避開瀏覽器 CORS，不需手動輸入）。
+# 排程：週一至五台北時間 15:07~翌日 08:52 每 15 分鐘（UTC 07:07~23:52 與 00:07~00:52），
+# 涵蓋台指夜盤（15:00-05:00）與美股時段；分鐘避開 :00/:30 高峰，GitHub 排程高峰常延遲。
+# 公開 repo 的 Actions 免費額度不限分鐘數；每次執行約 1 分鐘內。
+# 注意：每 15 分鐘 commit 會累積 git 歷史，可比照 twstock-ai-data 加每月 squash 瘦身。
+on:
+  schedule:
+    - cron: "7,22,37,52 7-23 * * 1-5"
+    - cron: "7,22,37,52 0 * * 2-6"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: data-update
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 抓取預測因素行情
+        run: python3 scripts/fetch_data.py
+      - name: Commit 資料
+        run: |
+          git config user.name "portfolio-data-bot"
+          git config user.email "actions@github.com"
+          git add data.json
+          if git diff --cached --quiet; then
+            echo "無資料變動，不 commit"
+          else
+            git commit -m "data: 預測因素行情自動更新 $(date -u +%F' '%H:%M) UTC"
+            git push
+          fi
