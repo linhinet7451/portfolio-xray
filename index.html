@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>投資組合作戰室｜穿透 X 光・事件雷達・明日預測</title>
+<meta name="description" content="個人投資組合整合頁：持股穿透、事件雷達、AI 每日簡報、配息現金流、決策日誌與明日台股漲跌預測。僅供參考，非投資建議。">
+<style>
+:root{--bg:#0b0f14;--card:#141b24;--card2:#1a232f;--line:#263241;--txt:#e8eef5;--mut:#94a6b8;--acc:#f5a623;--up:#ff5a4e;--dn:#2ecc8f;--blue:#4da3ff;--pur:#b18cff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;line-height:1.55}
+header{padding:22px 16px 10px;max-width:1080px;margin:auto}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:20px;margin:0 0 6px}h3{font-size:16px;margin:14px 0 6px}
+.sub{color:var(--mut);font-size:14px}
+nav{position:sticky;top:0;z-index:9;background:rgba(11,15,20,.94);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap;padding:8px 12px}
+nav a{color:var(--txt);text-decoration:none;font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;margin-right:6px;display:inline-block}
+main{max-width:1080px;margin:auto;padding:14px 14px 60px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--card2);border-radius:12px;padding:12px}
+.kpi b{font-size:20px;display:block}.kpi span{color:var(--mut);font-size:13px}
+.up{color:var(--up)}.dn{color:var(--dn)}.mut{color:var(--mut)}.small{font-size:13px}
+.bar{height:14px;background:#0e141c;border-radius:7px;overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;border-radius:7px}
+.row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+th:first-child,td:first-child{text-align:left}
+input,select,textarea{background:#0e141c;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:15px;width:100%}
+input[type=range]{padding:0}
+button{background:var(--acc);color:#1a1200;border:0;border-radius:10px;padding:10px 16px;font-size:15px;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:400}
+button.smallbtn{padding:5px 10px;font-size:13px}
+label{font-size:13px;color:var(--mut);display:block;margin:8px 0 3px}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.note{background:#1d1808;border:1px solid #4a3a10;border-radius:10px;padding:10px 12px;font-size:13px;color:#f0d9a0}
+.event{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--mut);white-space:nowrap}
+.months{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:150px;margin-top:10px}
+.month{text-align:center;font-size:11px;color:var(--mut)}
+.month i{display:block;background:var(--blue);border-radius:4px 4px 0 0;margin:0 auto 4px;width:80%}
+textarea{min-height:170px}
+.factor{border-bottom:1px solid var(--line);padding:10px 0}
+.contrib{height:10px;background:#0e141c;border-radius:5px;position:relative;margin-top:4px}
+.contrib i{position:absolute;top:0;height:100%;border-radius:5px}
+.bigprob{font-size:44px;font-weight:800}
+footer{color:var(--mut);font-size:13px;padding:20px 16px 40px;max-width:1080px;margin:auto}
+@media(max-width:560px){h1{font-size:22px}.bigprob{font-size:36px}th,td{font-size:13px;padding:6px 3px}}
+</style>
+</head>
+<body>
+<header>
+<h1>投資組合作戰室</h1>
+<div class="sub">持股穿透 X 光・事件雷達・AI 每日簡報・配息現金流・決策日誌・明日漲跌預測<br>
+資料基準：2026-12-15 持股截圖（可自行編輯更新）。本頁僅供個人紀錄與參考，<b>非投資建議</b>。</div>
+</header>
+<nav>
+<a href="#overview">總覽</a><a href="#xray">穿透 X 光</a><a href="#events">事件雷達</a><a href="#brief">每日簡報</a><a href="#dividend">配息現金流</a><a href="#journal">決策日誌</a><a href="#predict">明日預測</a><a href="#holdings">持股明細</a>
+</nav>
+<main>
+
+<section id="overview">
+<h2>總覽</h2>
+<div class="grid" id="kpis"></div>
+<p class="small mut" id="overviewNote"></p>
+<h3>配置比例</h3><div id="allocBars"></div>
+</section>
+
+<section id="xray">
+<h2>1｜持股穿透 X 光</h2>
+<p class="small mut">把 ETF 打開來看你真正買了什麼。以下成分權重為<b>公開常識估算</b>（例如台積電在 0050／006208 約 55–60%），<b>不是即時成分</b>，實際以各 ETF 官網公布為準。正2 型以 2 倍曝險計算。</p>
+<div id="xrayBars"></div>
+<div class="grid" id="xrayCards"></div>
+<p class="note" id="overlapNote"></p>
+</section>
+
+<section id="events">
+<h2>2｜事件雷達</h2>
+<p class="small mut">會影響你持股與申購的時間點集中看。事件可新增／刪除，保存在這台裝置的瀏覽器（localStorage）。ETF 除息日請依各投信公告自行填入下方欄位。</p>
+<div id="eventList"></div>
+<h3>新增事件</h3>
+<div class="formgrid">
+<div><label>日期</label><input type="date" id="evDate"></div>
+<div><label>標題</label><input id="evTitle" placeholder="例：0056 除息日"></div>
+<div><label>分類</label><select id="evTag"><option>市場</option><option>申購</option><option>除息</option><option>財報</option><option>總經</option><option>其他</option></select></div>
+<div><label>備註</label><input id="evNote" placeholder="選填"></div>
+</div>
+<p><button id="evAdd">新增事件</button> <button class="ghost" id="evReset">還原預設事件</button></p>
+</section>
+
+<section id="brief">
+<h2>3｜AI 每日投資簡報</h2>
+<p class="small mut">依你的持股、未來 7 天事件與明日預測結果自動組裝。今日組合漲跌可手動輸入，或留空用預測模組估算。</p>
+<div class="formgrid">
+<div><label>今日組合漲跌 %（選填）</label><input type="number" step="0.01" id="briefToday" placeholder="例：-1.8"></div>
+<div><label>今日最有感的一件事（選填）</label><input id="briefMood" placeholder="例：投信大賣、BTC 反彈"></div>
+</div>
+<p><button id="briefGen">產生今日簡報</button> <button class="ghost" id="briefCopy">複製簡報</button></p>
+<textarea id="briefText" placeholder="簡報會出現在這裡，可直接修改後複製"></textarea>
+<h3>已保存簡報</h3><div id="briefSaved" class="small mut">尚無</div>
+</section>
+
+<section id="dividend">
+<h2>4｜配息現金流預測</h2>
+<p class="small mut">以 ETF 市值 × 假設殖利率估算，配息月份為常見季配／半年配節奏的<b>假設</b>，<b>非保證、非投信公告</b>。殖利率可自行調整。</p>
+<div class="formgrid" id="yieldInputs"></div>
+<div class="grid" id="divKpis" style="margin-top:12px"></div>
+<div class="months" id="divMonths"></div>
+<p class="small mut">柱狀圖：未來 12 個月每月預估配息（元）。實際配息金額與月份以各 ETF 公告為準。</p>
+</section>
+
+<section id="journal">
+<h2>5｜決策日誌＋覆盤</h2>
+<p class="small mut">每次加減碼記下理由，之後回頭看當初的判斷對不對。保存在 localStorage。</p>
+<div class="formgrid">
+<div><label>日期</label><input type="date" id="jDate"></div>
+<div><label>標的</label><input id="jSymbol" placeholder="例：00631L"></div>
+<div><label>動作</label><select id="jAction"><option>買入</option><option>賣出</option><option>加碼</option><option>減碼</option><option>續抱觀察</option><option>申購</option></select></div>
+<div><label>金額（元）</label><input type="number" id="jAmount" placeholder="選填"></div>
+<div style="grid-column:span 2"><label>理由</label><input id="jReason" placeholder="為什麼做這個決定？預期什麼？"></div>
+</div>
+<p><button id="jAdd">新增紀錄</button> <span class="small mut" id="jStats"></span></p>
+<div id="jList"></div>
+</section>
+
+<section id="predict">
+<h2>6｜明日台股漲跌預測（晚間版）</h2>
+<p class="small mut">根據當下美股、台指期夜盤、台積電 ADR、匯率、BTC、VIX、原油等因素加權估算。<b>預測會隨時間浮動</b>：傍晚台指夜盤權重較高，美股開盤後美股權重上升，越接近清晨、資訊越完整，信心度越高。僅供參考，非投資建議，市場隨時可能反轉。</p>
+<div class="row"><div>台北時間：<b id="nowTaipei">—</b></div><div class="small mut" id="phaseLabel"></div></div>
+<div class="grid" style="margin-top:10px">
+<div class="kpi"><span>明日上漲機率（估算）</span><b class="bigprob" id="probUp">—</b></div>
+<div class="kpi"><span>預估漲跌幅區間</span><b id="rangeEst">—</b><span id="pointEst"></span></div>
+<div class="kpi"><span>信心度</span><b id="confEst">—</b><span id="confWhy"></span></div>
+<div class="kpi"><span>資料狀態</span><b id="dataState" style="font-size:15px">尚未抓取</b><span id="dataTime"></span></div>
+</div>
+<p><button id="fetchBtn">嘗試抓取公開行情</button> <button class="ghost" id="resetFactors">因素歸零</button></p>
+<p class="small mut">抓取來源：Binance 公開行情 API（BTC，備援 CoinGecko）、Yahoo Finance chart API／Stooq（美股指數等，可能延遲或被瀏覽器跨來源政策擋下）。抓不到的因素會顯示「未取得，請手動輸入」，可用滑桿或數字欄覆寫。台指期夜盤、台積電 ADR 若抓不到，請看你自己的看盤 App 手動填。</p>
+<div id="factors"></div>
+<p class="note">模型說明：各因素漲跌 % × 權重加總成綜合分數，再轉成上漲機率與漲跌幅區間。這是簡化的經驗模型，沒有回測保證，明日實際走勢受突發消息影響很大。</p>
+</section>
+
+<section id="holdings">
+<h2>持股明細（可編輯）</h2>
+<p class="small mut">修改市值或未實現損益後按「保存」，總覽、穿透、配息會自動重算。保存在 localStorage。</p>
+<div style="overflow-x:auto"><table id="holdTable"></table></div>
+<p><button id="holdSave">保存持股</button> <button class="ghost" id="holdReset">還原 2026-12-15 截圖資料</button></p>
+</section>
+
+</main>
+<footer>個人紀錄工具。成分權重、殖利率、預測模型皆為估算與假設，不保證正確性；投資決策請自行判斷或諮詢合格專業人士。</footer>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const fmt=n=>Math.round(n).toLocaleString("zh-TW");
+const pct=(n,d=1)=>(n>=0?"+":"")+n.toFixed(d)+"%";
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+const DEFAULT_HOLDINGS=[
+{code:"00631L",name:"元大台灣50正2",group:"台股槓桿",value:1522440,pnl:125250,lev:2},
+{code:"0050",name:"元大台灣50",group:"台股大盤",value:765000,pnl:325260,lev:1},
+{code:"00918",name:"大華優利高填息30",group:"台股高股息",value:613360,pnl:79640,lev:1},
+{code:"006208",name:"富邦台50",group:"台股大盤",value:574200,pnl:255780,lev:1},
+{code:"0056",name:"元大高股息",group:"台股高股息",value:519600,pnl:50880,lev:1},
+{code:"BTC",name:"比特幣",group:"加密貨幣",value:518480,pnl:-409344,lev:1},
+{code:"00692",name:"富邦公司治理",group:"台股高股息",value:216900,pnl:119310,lev:1},
+{code:"TSLA",name:"特斯拉",group:"美股",value:159492,pnl:2579,lev:1},
+{code:"CASH",name:"現金",group:"現金",value:150000,pnl:0,lev:1},
+{code:"VOO",name:"Vanguard S&P 500",group:"美股",value:128079,pnl:18740,lev:1},
+{code:"QQQ",name:"Invesco QQQ",group:"美股",value:63067,pnl:3643,lev:1},
+{code:"00645",name:"富邦日本東証",group:"日本",value:53900,pnl:5000,lev:1},
+{code:"00685L",name:"群益臺灣加權正2",group:"台股槓桿",value:34150,pnl:-6050,lev:2}
+];
+let holdings=LS.get("pf_holdings",DEFAULT_HOLDINGS);
+
+/* 穿透估算權重：tsmc, elec(電子非台積電), fin(金融), otherTW, us, jp, btc, cash；合計約1 */
+const LOOK={
+"0050":{tsmc:.58,elec:.24,fin:.10,otherTW:.08},
+"006208":{tsmc:.58,elec:.24,fin:.10,otherTW:.08},
+"00631L":{tsmc:.58,elec:.24,fin:.10,otherTW:.08},
+"00685L":{tsmc:.38,elec:.32,fin:.14,otherTW:.16},
+"0056":{tsmc:.02,elec:.38,fin:.18,otherTW:.42},
+"00918":{tsmc:.03,elec:.42,fin:.16,otherTW:.39},
+"00692":{tsmc:.30,elec:.34,fin:.18,otherTW:.18},
+"VOO":{us:1},"QQQ":{us:1},"TSLA":{us:1},"00645":{jp:1},"BTC":{btc:1},"CASH":{cash:1}
+};
+const LOOK_LABEL={tsmc:"台積電（估算）",elec:"台股電子（非台積電）",fin:"台股金融",otherTW:"台股其他產業",us:"美股",jp:"日本",btc:"BTC",cash:"現金"};
+const COLORS=["#f5a623","#4da3ff","#2ecc8f","#b18cff","#ff5a4e","#ffd166","#5ad1e6","#94a6b8"];
+
+function totals(){const v=holdings.reduce((a,h)=>a+h.value,0),p=holdings.reduce((a,h)=>a+h.pnl,0);return{v,p}}
+function renderOverview(){
+ const{v,p}=totals();
+ const twEff=holdings.filter(h=>h.group.startsWith("台股")).reduce((a,h)=>a+h.value*h.lev,0)/v*100;
+ const cash=(holdings.find(h=>h.code==="CASH")||{value:0}).value/v*100;
+ $("#kpis").innerHTML=`
+ <div class="kpi"><span>總市值</span><b>${fmt(v)} 元</b></div>
+ <div class="kpi"><span>未實現損益</span><b class="${p>=0?"up":"dn"}">${p>=0?"+":""}${fmt(p)} 元</b></div>
+ <div class="kpi"><span>有效台股曝險（含正2）</span><b>${twEff.toFixed(1)}%</b></div>
+ <div class="kpi"><span>現金比例</span><b>${cash.toFixed(1)}%</b></div>`;
+ $("#overviewNote").textContent="有效台股曝險把正2型 ETF 以 2 倍計算，代表台股漲跌 1% 時，組合大約跟著動 "+(twEff/100).toFixed(2)+"%（未含 BTC 與美股連動）。";
+ const groups={};holdings.forEach(h=>groups[h.group]=(groups[h.group]||0)+h.value);
+ $("#allocBars").innerHTML=Object.entries(groups).sort((a,b)=>b[1]-a[1]).map(([g,val],i)=>{
+  const r=val/v*100;return `<div class="row small"><span>${g}</span><span>${fmt(val)} 元・${r.toFixed(1)}%</span></div><div class="bar"><i style="width:${r}%;background:${COLORS[i%COLORS.length]}"></i></div>`}).join("");
+}
+function renderXray(){
+ const{v}=totals();const exp={};
+ holdings.forEach(h=>{const w=LOOK[h.code]||{};Object.entries(w).forEach(([k,r])=>exp[k]=(exp[k]||0)+h.value*h.lev*r)});
+ const effTotal=Object.values(exp).reduce((a,b)=>a+b,0);
+ $("#xrayBars").innerHTML=Object.entries(exp).sort((a,b)=>b[1]-a[1]).map(([k,val],i)=>{
+  const r=val/effTotal*100;return `<div class="row small"><span>${LOOK_LABEL[k]||k}</span><span>約 ${fmt(val)} 元・有效曝險 ${r.toFixed(1)}%</span></div><div class="bar"><i style="width:${r}%;background:${COLORS[i%COLORS.length]}"></i></div>`}).join("");
+ const get=c=>(holdings.find(h=>h.code===c)||{value:0}).value;
+ const tw50=get("0050")+get("006208"),div3=get("0056")+get("00918")+get("00692");
+ $("#xrayCards").innerHTML=`
+ <div class="kpi"><span>實際台積電曝險（估算）</span><b>${fmt(exp.tsmc||0)} 元</b><span>約佔總市值 ${((exp.tsmc||0)/v*100).toFixed(1)}%</span></div>
+ <div class="kpi"><span>0050＋006208（同為台灣50）</span><b>${fmt(tw50)} 元</b><span>${(tw50/v*100).toFixed(1)}%，成分幾乎重疊</span></div>
+ <div class="kpi"><span>高股息三檔合計</span><b>${fmt(div3)} 元</b><span>${(div3/v*100).toFixed(1)}%，選股邏輯相近</span></div>
+ <div class="kpi"><span>金融股曝險（估算）</span><b>${fmt(exp.fin||0)} 元</b><span>約佔總市值 ${((exp.fin||0)/v*100).toFixed(1)}%</span></div>`;
+ $("#overlapNote").textContent="白話結論：你有 7 檔台股 ETF，但穿透後主要是三件事——台積電與電子權值、高股息因子、正2槓桿。0050 與 006208 是同一注下兩次；0056、00918、00692 成分多有重疊。檔數多不等於分散。";
+}
+/* ---------- 事件雷達 ---------- */
+const DEFAULT_EVENTS=[
+{date:"2026-12-16",title:"台指期結算",tag:"市場",note:"結算日波動可能放大"},
+{date:"2026-12-16",title:"普達系統(6599)／吉晟生(7762)／科明(7881) 公開申購開始",tag:"申購",note:"暫訂價 25.5／36.4／50 元，競拍開標後確定"},
+{date:"2026-12-17",title:"台灣央行理監事會",tag:"總經",note:"市場關注是否升息半碼"},
+{date:"2026-12-18",title:"三檔公開申購截止",tag:"申購",note:"券商截止時間各異，提早提出"},
+{date:"2026-12-18",title:"美光財報（台北清晨）",tag:"財報",note:"牽動記憶體族群"},
+{date:"2026-12-22",title:"普達／吉晟／科明抽籤",tag:"申購",note:""},
+{date:"2026-12-23",title:"美國 11 月 PCE 物價指數",tag:"總經",note:"Fed 偏好的通膨指標"},
+{date:"2026-12-30",title:"Fed 會議紀錄公布",tag:"總經",note:""},
+{date:"2027-01-03",title:"美國新一屆國會就任",tag:"總經",note:""},
+{date:"2027-01-26",title:"Fed 利率決策會議（1/26–27）",tag:"總經",note:""}
+];
+let events=LS.get("pf_events",DEFAULT_EVENTS);
+function renderEvents(){
+ const today=new Date();today.setHours(0,0,0,0);
+ const sorted=[...events].sort((a,b)=>a.date.localeCompare(b.date));
+ $("#eventList").innerHTML=sorted.length?sorted.map(e=>{
+  const d=new Date(e.date+"T00:00:00");const diff=Math.round((d-today)/86400000);
+  const when=diff<0?"已過 "+(-diff)+" 天":diff===0?"就是今天":diff+" 天後";
+  const idx=events.indexOf(e);
+  return `<div class="event"><div><b>${e.date}</b> <span class="tag">${e.tag}</span> <span class="small mut">${when}</span><br>${e.title}${e.note?`<br><span class="small mut">${e.note}</span>`:""}</div><button class="ghost smallbtn" data-evdel="${idx}">刪除</button></div>`}).join(""):'<p class="mut small">尚無事件</p>';
+ document.querySelectorAll("[data-evdel]").forEach(b=>b.onclick=()=>{events.splice(+b.dataset.evdel,1);LS.set("pf_events",events);renderEvents()});
+}
+$("#evAdd").onclick=()=>{
+ const date=$("#evDate").value,title=$("#evTitle").value.trim();
+ if(!date||!title){alert("請填日期與標題");return}
+ events.push({date,title,tag:$("#evTag").value,note:$("#evNote").value.trim()});
+ LS.set("pf_events",events);$("#evTitle").value="";$("#evNote").value="";renderEvents();
+};
+$("#evReset").onclick=()=>{events=JSON.parse(JSON.stringify(DEFAULT_EVENTS));LS.set("pf_events",events);renderEvents()};
+
+/* ---------- 配息現金流 ---------- */
+const DIV_ETFS=[
+{code:"0056",yield:9,months:[1,4,7,10]},{code:"00918",yield:8,months:[3,6,9,12]},
+{code:"00692",yield:5,months:[3,6,9,12]},{code:"0050",yield:2.5,months:[1,7]},
+{code:"006208",yield:2.5,months:[7,11]},{code:"VOO",yield:1.3,months:[3,6,9,12]}
+];
+let yields=LS.get("pf_yields",{});
+function renderDividend(){
+ $("#yieldInputs").innerHTML=DIV_ETFS.map(d=>{
+  const y=yields[d.code]!==undefined?yields[d.code]:d.yield;
+  return `<div><label>${d.code} 假設殖利率 %</label><input type="number" step="0.1" min="0" data-yield="${d.code}" value="${y}"></div>`}).join("");
+ document.querySelectorAll("[data-yield]").forEach(inp=>inp.onchange=()=>{yields[inp.dataset.yield]=parseFloat(inp.value)||0;LS.set("pf_yields",yields);calcDividend()});
+ calcDividend();
+}
+function calcDividend(){
+ const monthly=Array(12).fill(0);let annual=0;
+ DIV_ETFS.forEach(d=>{
+  const h=holdings.find(x=>x.code===d.code);if(!h)return;
+  const y=(yields[d.code]!==undefined?yields[d.code]:d.yield)/100;
+  const total=h.value*y;annual+=total;
+  d.months.forEach(m=>monthly[m-1]+=total/d.months.length);
+ });
+ const{v}=totals();
+ $("#divKpis").innerHTML=`
+ <div class="kpi"><span>預估年配息</span><b>${fmt(annual)} 元</b></div>
+ <div class="kpi"><span>平均每月</span><b>${fmt(annual/12)} 元</b></div>
+ <div class="kpi"><span>佔總市值</span><b>${(annual/v*100).toFixed(2)}%</b></div>`;
+ const max=Math.max(...monthly,1);
+ $("#divMonths").innerHTML=monthly.map((m,i)=>`<div class="month"><div class="small">${m?fmt(m):""}</div><i style="height:${Math.max(2,m/max*95)}px"></i>${i+1}月</div>`).join("");
+}
+
+/* ---------- 決策日誌 ---------- */
+let journal=LS.get("pf_journal",[]);
+function renderJournal(){
+ $("#jStats").textContent="共 "+journal.length+" 筆紀錄";
+ $("#jList").innerHTML=journal.length?[...journal].reverse().map(j=>{
+  const idx=journal.indexOf(j);
+  return `<div class="event"><div><b>${j.date}</b> <span class="tag">${j.action}</span> ${j.symbol}${j.amount?"・"+fmt(j.amount)+" 元":""}<br><span class="small mut">${j.reason||""}</span></div><button class="ghost smallbtn" data-jdel="${idx}">刪除</button></div>`}).join(""):'<p class="mut small">尚無紀錄。第一筆可以記下：為什麼持有正2與 BTC、預期什麼、什麼情況會改變想法。</p>';
+ document.querySelectorAll("[data-jdel]").forEach(b=>b.onclick=()=>{journal.splice(+b.dataset.jdel,1);LS.set("pf_journal",journal);renderJournal()});
+}
+$("#jAdd").onclick=()=>{
+ const date=$("#jDate").value||new Date().toISOString().slice(0,10);
+ const symbol=$("#jSymbol").value.trim(),reason=$("#jReason").value.trim();
+ if(!symbol){alert("請填標的");return}
+ journal.push({date,symbol,action:$("#jAction").value,amount:parseFloat($("#jAmount").value)||0,reason});
+ LS.set("pf_journal",journal);$("#jSymbol").value="";$("#jAmount").value="";$("#jReason").value="";renderJournal();
+};
+
+/* ---------- 持股明細 ---------- */
+function renderHoldings(){
+ const{v}=totals();
+ $("#holdTable").innerHTML="<tr><th>標的</th><th>市值（元）</th><th>未實現損益</th><th>比例</th><th>報酬率*</th></tr>"+
+ holdings.map((h,i)=>{
+  const cost=h.value-h.pnl,ret=cost>0?h.pnl/cost*100:0;
+  return `<tr><td>${h.code}<br><span class="small mut">${h.name}</span></td>
+  <td><input type="number" data-hv="${i}" value="${h.value}" style="min-width:110px"></td>
+  <td><input type="number" data-hp="${i}" value="${h.pnl}" style="min-width:110px"></td>
+  <td>${(h.value/v*100).toFixed(1)}%</td><td class="${ret>=0?"up":"dn"}">${pct(ret)}</td></tr>`}).join("")+
+ '<tr><td colspan="5" class="small mut" style="text-align:left">*報酬率以「市值－未實現損益」推算成本，未含已領配息與手續費。</td></tr>';
+}
+$("#holdSave").onclick=()=>{
+ holdings.forEach((h,i)=>{
+  h.value=parseFloat(document.querySelector(`[data-hv="${i}"]`).value)||0;
+  h.pnl=parseFloat(document.querySelector(`[data-hp="${i}"]`).value)||0;
+ });
+ LS.set("pf_holdings",holdings);renderAll();alert("已保存並重算");
+};
+$("#holdReset").onclick=()=>{holdings=JSON.parse(JSON.stringify(DEFAULT_HOLDINGS));LS.set("pf_holdings",holdings);renderAll()};
+
+/* ---------- 每日簡報 ---------- */
+function renderBriefSaved(){
+ const saved=LS.get("pf_briefs",{});
+ const dates=Object.keys(saved).sort().reverse();
+ $("#briefSaved").innerHTML=dates.length?dates.map(d=>`<div class="event"><span>${d}</span><button class="ghost smallbtn" data-brief="${d}">載入</button></div>`).join(""):"尚無";
+ document.querySelectorAll("[data-brief]").forEach(b=>b.onclick=()=>{$("#briefText").value=saved[b.dataset.brief]});
+}
+$("#briefGen").onclick=()=>{
+ const{v,p}=totals();
+ const todayStr=new Date().toLocaleDateString("zh-TW",{timeZone:"Asia/Taipei"});
+ const top=[...holdings].sort((a,b)=>b.value-a.value).slice(0,3).map(h=>`${h.code} ${(h.value/v*100).toFixed(1)}%`).join("、");
+ const worst=[...holdings].sort((a,b)=>a.pnl-b.pnl)[0];
+ const soon=events.filter(e=>{const diff=(new Date(e.date)-new Date())/86400000;return diff>=-1&&diff<=7})
+   .sort((a,b)=>a.date.localeCompare(b.date)).map(e=>`${e.date.slice(5)} ${e.title}`).join("；")||"未來 7 天無已登錄事件";
+ const todayInput=$("#briefToday").value;
+ const pred=window.__pred;
+ const todayLine=todayInput!==""?`今日組合漲跌約 ${pct(parseFloat(todayInput)||0,2)}（手動輸入）。`
+   :(pred?`今日組合漲跌未輸入；依晚間因素估算，明日台股上漲機率約 ${pred.prob.toFixed(0)}%、預估 ${pct(pred.mid,2)} 附近。`:"今日組合漲跌未輸入，請先看明日預測模組或手動填寫。");
+ const mood=$("#briefMood").value.trim();
+ const text=`【投資組合每日簡報】${todayStr}
+總市值約 ${fmt(v)} 元，未實現損益 ${p>=0?"+":""}${fmt(p)} 元。
+${todayLine}
+主要持股：${top}。目前最大未實現虧損：${worst.code} ${fmt(worst.pnl)} 元。
+未來 7 天事件：${soon}。
+${mood?"今日重點："+mood+"\n":""}明日關注：美股與費半收盤、台指期夜盤、匯率與 BTC 動向；預測會隨晚間資訊浮動，僅供參考、非投資建議。`;
+ $("#briefText").value=text;
+ const saved=LS.get("pf_briefs",{});saved[new Date().toISOString().slice(0,10)]=text;LS.set("pf_briefs",saved);renderBriefSaved();
+};
+$("#briefCopy").onclick=async()=>{
+ const t=$("#briefText").value;if(!t){alert("先產生簡報");return}
+ try{await navigator.clipboard.writeText(t);alert("已複製")}catch(e){$("#briefText").select();document.execCommand("copy");alert("已複製")}
+};
+/* ---------- 明日漲跌預測 ---------- */
+/* baseWeight 為基準權重；sign=-1 代表上升對台股偏空（美元指數、VIX、原油、台幣貶值以正值輸入） */
+const FACTORS=[
+{id:"taifex",name:"台指期夜盤漲跌 %",w:30,sign:1,src:"手動（看盤 App）"},
+{id:"sox",name:"費城半導體漲跌 %",w:18,sign:1,src:"Yahoo/Stooq（可能延遲）"},
+{id:"nasdaq",name:"Nasdaq 漲跌 %",w:12,sign:1,src:"Yahoo/Stooq"},
+{id:"spx",name:"S&P 500 漲跌 %",w:8,sign:1,src:"Yahoo/Stooq"},
+{id:"tsmadr",name:"台積電 ADR 漲跌 %",w:14,sign:1,src:"Yahoo/Stooq"},
+{id:"btc",name:"BTC 24h 漲跌 %",w:5,sign:1,src:"Binance 公開 API"},
+{id:"dxy",name:"美元指數漲跌 %",w:4,sign:-1,src:"手動"},
+{id:"twd",name:"台幣貶值 %（升值填負）",w:4,sign:-1,src:"手動"},
+{id:"vix",name:"VIX 漲跌 %",w:3,sign:-1,src:"Yahoo/Stooq"},
+{id:"oil",name:"原油漲跌 %",w:2,sign:-1,src:"手動"}
+];
+let factorVals=LS.get("pf_factors",{});   // id -> 數值或 null
+let factorGot=LS.get("pf_factor_got",{}); // id -> 來源說明
+
+function taipeiNow(){return new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Taipei"}))}
+function phaseInfo(){
+ const h=taipeiNow().getHours()+taipeiNow().getMinutes()/60;
+ if(h>=15&&h<21.5)return{label:"傍晚盤：台指夜盤剛開，權重最高；美股尚未開盤，信心度較低",conf:0.55,mult:{taifex:1.5,sox:.6,nasdaq:.6,spx:.6,tsmadr:.6}};
+ if(h>=21.5||h<1)return{label:"美股開盤時段：美股與費半權重上升，夜盤同步反應",conf:0.75,mult:{taifex:1.1,sox:1.3,nasdaq:1.2,spx:1.1,tsmadr:1.3}};
+ if(h>=1&&h<5)return{label:"美股盤中後段：資訊較完整，信心度提高",conf:0.9,mult:{taifex:1,sox:1.4,nasdaq:1.3,spx:1.2,tsmadr:1.4}};
+ if(h>=5&&h<9)return{label:"清晨：美股已收盤，接近開盤，信心度最高（但仍可能有突發消息）",conf:1,mult:{taifex:1.2,sox:1.3,nasdaq:1.2,spx:1.1,tsmadr:1.3}};
+ return{label:"台股交易時段：此預測主要供晚間評估明日走勢",conf:0.6,mult:{}};
+}
+function renderFactors(){
+ const ph=phaseInfo();
+ $("#phaseLabel").textContent=ph.label;
+ $("#factors").innerHTML=FACTORS.map(f=>{
+  const v=factorVals[f.id];
+  const got=factorGot[f.id];
+  return `<div class="factor">
+   <div class="row small"><span><b>${f.name}</b> <span class="mut">基準權重 ${f.w}</span></span>
+   <span class="mut">${v===null||v===undefined?"未取得，請手動輸入":(got||"手動輸入")}</span></div>
+   <div class="row" style="align-items:center">
+     <input type="range" min="-5" max="5" step="0.05" value="${v||0}" data-frange="${f.id}" style="flex:2">
+     <input type="number" step="0.01" value="${v===null||v===undefined?"":v}" placeholder="%" data-fnum="${f.id}" style="flex:1;max-width:110px">
+   </div>
+   <div class="contrib"><i id="contrib-${f.id}"></i></div>
+   <div class="small mut" id="contribTxt-${f.id}"></div>
+  </div>`}).join("");
+ FACTORS.forEach(f=>{
+  const r=document.querySelector(`[data-frange="${f.id}"]`),n=document.querySelector(`[data-fnum="${f.id}"]`);
+  r.oninput=()=>{factorVals[f.id]=parseFloat(r.value);factorGot[f.id]="手動輸入";n.value=r.value;saveFactors();calcPredict()};
+  n.onchange=()=>{factorVals[f.id]=n.value===""?null:parseFloat(n.value);factorGot[f.id]="手動輸入";r.value=n.value||0;saveFactors();calcPredict()};
+ });
+ calcPredict();
+}
+function saveFactors(){LS.set("pf_factors",factorVals);LS.set("pf_factor_got",factorGot)}
+function calcPredict(){
+ const ph=phaseInfo();
+ let wsum=0,score=0,gotW=0,totalW=0;const contribs={};
+ FACTORS.forEach(f=>{
+  const w=f.w*(ph.mult[f.id]||1);totalW+=w;
+  const v=factorVals[f.id];
+  if(v===null||v===undefined||isNaN(v)){contribs[f.id]=null;return}
+  gotW+=w;wsum+=w;const c=f.sign*v*w;score+=c;contribs[f.id]=c;
+ });
+ const avg=wsum?score/wsum:0; // 加權平均漲跌訊號 %
+ const prob=100/(1+Math.exp(-avg*1.6)); // sigmoid 轉機率
+ const mid=avg*0.85;
+ const spread=0.55+Math.abs(avg)*0.35;
+ const completeness=totalW?gotW/totalW:0;
+ const conf=Math.round(Math.min(92,Math.max(18,(30+completeness*55)*ph.conf)));
+ window.__pred={prob,mid,conf};
+ $("#probUp").textContent=wsum?prob.toFixed(0)+"%":"—";
+ $("#probUp").className="bigprob "+(prob>=50?"up":"dn");
+ $("#rangeEst").textContent=wsum?`${pct(mid-spread,2)} ～ ${pct(mid+spread,2)}`:"請先輸入因素";
+ $("#pointEst").textContent=wsum?`以加權指數 36,102 估算，約 ${mid>=0?"+":""}${fmt(36102*mid/100)} 點附近（區間約 ±${fmt(36102*spread/100)} 點）`:"";
+ $("#confEst").textContent=wsum?conf+"%":"—";
+ $("#confWhy").textContent=wsum?`資料完整度 ${(completeness*100).toFixed(0)}%・${ph.label.split("：")[0]}`:"";
+ const maxC=Math.max(1,...Object.values(contribs).filter(x=>x!==null).map(Math.abs));
+ FACTORS.forEach(f=>{
+  const bar=document.getElementById("contrib-"+f.id),txt=document.getElementById("contribTxt-"+f.id);
+  if(!bar)return;const c=contribs[f.id];
+  if(c===null){bar.style.width="0";txt.textContent="尚無資料，不計入模型";return}
+  const wPct=Math.abs(c)/maxC*50;
+  bar.style.width=wPct+"%";bar.style.left=c>=0?"50%":(50-wPct)+"%";
+  bar.style.background=c>=0?"var(--up)":"var(--dn)";
+  txt.textContent=`貢獻 ${c>=0?"+":""}${c.toFixed(1)}（${c>=0?"偏多":"偏空"}）`;
+ });
+}
+$("#resetFactors").onclick=()=>{factorVals={};factorGot={};saveFactors();renderFactors()};
+
+async function fetchJSON(url,ms=7000){
+ const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),ms);
+ try{const r=await fetch(url,{signal:ctl.signal});if(!r.ok)throw new Error(r.status);return await r.json()}
+ finally{clearTimeout(t)}
+}
+async function fetchText(url,ms=7000){
+ const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),ms);
+ try{const r=await fetch(url,{signal:ctl.signal});if(!r.ok)throw new Error(r.status);return await r.text()}
+ finally{clearTimeout(t)}
+}
+/* Stooq 日線 CSV：取最後兩列收盤算漲跌；可能延遲或被 CORS 擋，失敗就標未取得 */
+async function stooqChange(symbol){
+ const csv=await fetchText("https://stooq.com/q/d/l/?s="+encodeURIComponent(symbol)+"&i=d");
+ const lines=csv.trim().split("\n").filter(l=>l && !l.startsWith("Date"));
+ if(lines.length<2)throw new Error("no data");
+ const close=l=>parseFloat(l.split(",")[4]);
+ const last=close(lines[lines.length-1]),prev=close(lines[lines.length-2]);
+ if(!isFinite(last)||!isFinite(prev)||prev===0)throw new Error("bad data");
+ return (last/prev-1)*100;
+}
+async function yahooChange(symbol){
+ const j=await fetchJSON("https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(symbol)+"?range=5d&interval=1d");
+ const r=j.chart.result[0],closes=r.indicators.quote[0].close.filter(x=>x!==null);
+ const last=r.meta.regularMarketPrice,prev=closes.length>=2?closes[closes.length-2]:r.meta.chartPreviousClose;
+ if(!isFinite(last)||!isFinite(prev)||!prev)throw new Error("bad data");
+ return (last/prev-1)*100;
+}
+async function usChange(yahooSym,stooqSym){
+ try{return await yahooChange(yahooSym)}catch(e){return await stooqChange(stooqSym)}
+}
+async function btcChange(){
+ try{const j=await fetchJSON("https://data-api.binance.vision/api/v3/ticker/24hr?symbol=BTCUSDT");return parseFloat(j.priceChangePercent)}
+ catch(e){const j=await fetchJSON("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true");return j.bitcoin.usd_24h_change}
+}
+$("#fetchBtn").onclick=async()=>{
+ $("#dataState").textContent="抓取中…";
+ const jobs=[
+  ["btc",btcChange,"Binance/CoinGecko 即時"],
+  ["sox",()=>usChange("^SOX","^sox"),"Yahoo/Stooq（可能延遲）"],
+  ["nasdaq",()=>usChange("^IXIC","^ndq"),"Yahoo/Stooq（可能延遲）"],
+  ["spx",()=>usChange("^GSPC","^spx"),"Yahoo/Stooq（可能延遲）"],
+  ["tsmadr",()=>usChange("TSM","tsm.us"),"Yahoo/Stooq（可能延遲）"],
+  ["vix",()=>usChange("^VIX","^vix"),"Yahoo/Stooq（可能延遲）"]
+ ];
+ let ok=0;
+ await Promise.all(jobs.map(async([id,fn,src])=>{
+  try{const v=await fn();if(isFinite(v)){factorVals[id]=Math.round(v*100)/100;factorGot[id]=src;ok++}}
+  catch(e){ if(factorVals[id]===undefined){factorVals[id]=null;delete factorGot[id]} }
+ }));
+ saveFactors();renderFactors();
+ $("#dataState").textContent=`已取得 ${ok}/${jobs.length} 項，其餘請手動輸入`;
+ $("#dataTime").textContent="更新於台北時間 "+taipeiNow().toLocaleTimeString("zh-TW",{hour12:false});
+};
+function tickClock(){
+ const n=taipeiNow();
+ $("#nowTaipei").textContent=n.toLocaleString("zh-TW",{hour12:false});
+}
+setInterval(()=>{tickClock()},1000);
+setInterval(()=>{renderFactors()},10*60*1000); // 每10分鐘依時段重算權重
+
+function renderAll(){renderOverview();renderXray();renderEvents();renderDividend();renderJournal();renderHoldings();renderBriefSaved();renderFactors();tickClock()}
+renderAll();
+</script>
+</body>
+</html>
