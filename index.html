@@ -238,7 +238,7 @@ details summary{cursor:pointer;color:var(--muted);font-size:.9em;margin:8px 0}
   <span class="grow"></span>
   <select id="hSort" style="width:auto"><option value="mv">依市值</option><option value="ret">依報酬率</option><option value="today">依今日漲跌</option><option value="pl">依損益金額</option></select>
   <div class="seg hide-m" id="hView"><button data-v="card" aria-pressed="true">卡片</button><button data-v="table">表格</button></div>
-  <button class="btn primary" data-act="addTx">＋ 記一筆交易</button>
+  <button class="btn" data-act="addSymbol">＋ 新增標的</button><button class="btn" data-act="importImage">📷 圖片匯入</button><button class="btn primary" data-act="addTx">＋ 記一筆交易</button>
  </div>
  <div id="hList"></div>
  <div class="card"><h3>成本視角</h3><div class="grid stats" id="costKpis"></div>
@@ -1091,6 +1091,180 @@ async function loadActuals(){let a=null;
  catch(e){try{a=JSON.parse(localStorage.getItem('pf_actuals_cache'))}catch(_){}}
  if(a&&a.holdings){ACT={holdings:a.holdings,updated:a.updated_at||''};render()}}
 document.addEventListener('click',e=>{if(e.target.id==='fcManualReset'){S.fc.manual={};save();rFuture();toast('已還原為實際年化')}});
+
+/* ========== 新增標的 + 圖片 OCR 匯入 ========== */
+const CRYPTO_CODES=['BTC','ETH','SOL','XRP','DOGE','ADA','BNB','USDT','USDC'];
+function detectMarket(code){code=String(code||'').trim().toUpperCase().replace(/\.TW$/,'');
+ if(CRYPTO_CODES.includes(code))return{market:'crypto',cat:'crypto',label:'加密貨幣'};
+ if(/^\d{4,6}[A-Z]?$/.test(code))return{market:'tw',cat:/^00/.test(code)?'broad':'stock',label:'台股'};
+ if(/^[A-Z]{1,6}([.-][A-Z])?$/.test(code))return{market:'us',cat:'us',label:'美股'};
+ return{market:'unknown',cat:'stock',label:'未知市場'}}
+async function fetchSymbolPrice(code){
+ code=String(code||'').trim().toUpperCase().replace(/\.TW$/,'');const m=detectMarket(code);
+ if(SEC[code])return{price:SEC[code].p,change:SEC[code].d,source:'自動行情 data.json／內建行情',at:UPDATED};
+ if(S.extra[code]&&S.extra[code].p>0&&S.extra[code].src)return{price:S.extra[code].p,change:S.extra[code].d||0,source:S.extra[code].src,at:S.extra[code].pxAt||''};
+ const fx=BTC_FX||33.098;
+ if(m.market==='crypto'&&code!=='USDT'&&code!=='USDC'){
+   try{const d=await fetchJsonTimeout(`https://data-api.binance.vision/api/v3/ticker/24hr?symbol=${code}USDT`);
+     const usd=parseFloat(d.lastPrice);if(usd>0)return{price:usd*fx,change:parseFloat(d.priceChangePercent)||0,source:`Binance 即時 × USD/TWD ${fx}`,at:new Date().toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false})}}catch(e){}
+ }
+ /* Yahoo chart：瀏覽器可能被 CORS 擋，失敗即誠實回報 */
+ const sym=m.market==='tw'?code+'.TW':code;
+ for(const ysym of (m.market==='tw'?[code+'.TW',code+'.TWO']:[sym])){
+  try{const d=await fetchJsonTimeout(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ysym)}?range=1d&interval=1d`,6000);
+   const meta=d?.chart?.result?.[0]?.meta;let px=meta?.regularMarketPrice;const prev=meta?.chartPreviousClose||meta?.previousClose;
+   if(px>0){const ch=prev?((px/prev)-1)*100:0;if(m.market==='us')px*=fx;
+     return{price:px,change:ch,source:`Yahoo Finance ${ysym}${m.market==='us'?' × USD/TWD '+fx:''}`,at:new Date().toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false})}}}catch(e){}
+ }
+ if(m.market==='us'){ /* Stooq CSV 備援 */
+  try{const r=await fetch(`https://stooq.com/q/l/?s=${code.toLowerCase()}.us&f=sd2t2ohlcv&h&e=csv`);const txt=await r.text();
+   const row=txt.trim().split('\n')[1]?.split(',');const close=parseFloat(row?.[6]),open=parseFloat(row?.[3]);
+   if(close>0)return{price:close*fx,change:open?((close/open)-1)*100:0,source:`Stooq × USD/TWD ${fx}`,at:row[1]+' '+row[2]}}catch(e){}
+ }
+ return null}
+function upsertPosition(code,qty,avg,meta={}){
+ code=code.toUpperCase();
+ if(!SEC[code]){const m=detectMarket(code);S.extra[code]={n:meta.name||code,cat:meta.cat||m.cat,p:meta.price||avg,d:meta.change||0,market:m.market,src:meta.source||'手動輸入現價',pxAt:meta.at||new Date().toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false}),custom:true}}
+ else if(meta.price>0){/* 內建標的價格由自動行情管理，不覆寫 */}
+ S.txs=S.txs.filter(x=>!(x.code===code&&(x.type==='buy'||x.type==='sell')));
+ S.txs.push(T(TODAY,'buy',code,qty,avg,{note:meta.note||'新增標的（股數×平均成本）'}));
+}
+function openAddSymbol(){
+ const customs=Object.keys(S.extra||{});
+ openModal(`<h3>＋ 新增標的</h3>
+ <p class="small muted">輸入代號自動辨識市場：台股數字代號（如 2330、0050、00631L）、美股英文代號（如 AAPL、VOO）、加密貨幣（如 BTC、ETH）。</p>
+ <div class="form">
+  <label>代號<input id="asCode" placeholder="例：2330 / AAPL / BTC" autocomplete="off"><span class="hint" id="asMarket"></span></label>
+  <label>名稱（選填）<input id="asName" placeholder="例：台積電"></label>
+  <label>股數／數量<input id="asQty" type="number" step="any" min="0"></label>
+  <label>平均成本（台幣）<input id="asAvg" type="number" step="any" min="0"></label>
+  <label>現價（台幣）<input id="asPx" type="number" step="any" min="0"><span class="hint" id="asPxHint">按「抓現價」自動帶入；抓不到請手填</span></label>
+  <label>分類<select id="asCat">${Object.entries(CATS).filter(([k])=>k!=='cash').map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('')}</select></label>
+ </div>
+ <div class="actions"><button class="btn" id="asFetch">抓現價</button><span style="flex:1"></span><button class="btn" data-close>取消</button><button class="btn primary" id="asSave">加入組合</button></div>
+ ${customs.length?`<h4>自訂標的</h4>${customs.map(c=>`<div class="set-row"><span><b>${c}</b> ${esc(S.extra[c].n)}<span class="muted small">・${esc(S.extra[c].src||'手動')} ${esc(S.extra[c].pxAt||'')}</span></span><button class="btn sm ghost danger" id="asDel-${c}">刪除</button></div>`).join('')}`:''}`);
+ let fetched=null;
+ const codeEl=$('#asCode');
+ codeEl.addEventListener('input',()=>{const c=codeEl.value.trim().toUpperCase().replace(/\.TW$/,'');const m=detectMarket(c);
+  $('#asMarket').textContent=c?`辨識為：${m.label}${SEC[c]?'（已在組合行情清單）':''}`:'';$('#asCat').value=m.cat;fetched=null});
+ $('#asFetch').onclick=async()=>{const c=codeEl.value.trim().toUpperCase().replace(/\.TW$/,'');if(!c){toast('請先輸入代號');return}
+  $('#asPxHint').textContent='抓取中…';fetched=await fetchSymbolPrice(c);
+  if(fetched){$('#asPx').value=Math.round(fetched.price*100)/100;$('#asPxHint').textContent=`來源：${fetched.source}・更新 ${fetched.at}・漲跌 ${pct((fetched.change||0)/100,2)}`}
+  else $('#asPxHint').textContent='自動抓不到現價（來源可能擋瀏覽器跨來源），請手填現價；儲存後會標示為手動輸入。'};
+ $('#asSave').onclick=()=>{const c=codeEl.value.trim().toUpperCase().replace(/\.TW$/,'');const q=+$('#asQty').value,avg=+$('#asAvg').value,px=+$('#asPx').value;
+  if(!c||!(q>0)||!(avg>0)){toast('請填代號、股數與平均成本');return}
+  upsertPosition(c,q,avg,{name:$('#asName').value.trim(),cat:$('#asCat').value,price:px>0?px:avg,change:fetched?.change||0,source:fetched?fetched.source:'手動輸入現價',at:fetched?.at,note:'自行新增標的'});
+  save();closeAll();render();toast('已新增 '+c+' 到組合')};
+ customs.forEach(c=>{const b=document.getElementById('asDel-'+c);if(b)b.onclick=()=>{S.txs=S.txs.filter(x=>x.code!==c);delete S.extra[c];save();closeAll();render();toast('已刪除自訂標的 '+c)}});
+}
+/* ---- OCR 解析 ---- */
+function parseOcrText(text){
+ const rows=[];const seen=new Set();
+ const num=s=>{if(s==null)return null;const v=parseFloat(String(s).replace(/,/g,'').replace(/[^\d.\-]/g,''));return isFinite(v)?v:null};
+ const lines=String(text||'').split(/\n+/).map(l=>l.trim()).filter(Boolean);
+ const codeRe=/\b(BTC|ETH|SOL|XRP|DOGE|VOO|QQQ|TSLA|AAPL|NVDA|MSFT|AMZN|GOOGL|META|\d{4,6}[LR]?|[A-Z]{2,5})\b/;
+ for(const line of lines){
+  const clean=line.replace(/\.TW\b/gi,' ').replace(/TWD/gi,' TWD ');
+  const cm=clean.toUpperCase().match(codeRe);if(!cm)continue;
+  let code=cm[1].toUpperCase();
+  if(['TWD','USD','ETF','AI'].includes(code))continue;
+  if(seen.has(code))continue;
+  /* 數字：排除代號本身與百分比 */
+  const rest=clean.toUpperCase().replace(code,' ');
+  const pcts=[...rest.matchAll(/(-?[\d,]+\.?\d*)\s*%/g)].map(m=>num(m[1]));
+  const noPct=rest.replace(/-?[\d,]+\.?\d*\s*%/g,' ');
+  const nums=[...noPct.matchAll(/-?[\d,]+\.\d+|-?[\d,]{2,}/g)].map(m=>num(m[0])).filter(v=>v!=null&&v!==0);
+  if(!nums.length&&!pcts.length)continue;
+  seen.add(code);
+  const row={code,name:'',qty:null,avg:null,mv:null,pl:null,ret:pcts.length?pcts[0]:null,raw:line};
+  const nameM=line.match(new RegExp(code+'[^\\dA-Za-z]*([\\u4e00-\\u9fffA-Za-z][^\\d]{1,20})','i'));
+  if(nameM)row.name=nameM[1].trim().slice(0,20);
+  /* 標籤式欄位優先 */
+  const grab=(labels)=>{for(const lb of labels){const m=line.match(new RegExp(lb+'[^\\d\\-]*(-?[\\d,]+\\.?\\d*)'));if(m)return num(m[1])}return null};
+  row.qty=grab(['股數','數量','持有','張數']);
+  row.avg=grab(['平均成本','均價','成本價','買入價']);
+  row.mv=grab(['市值','現值','總額','金額']);
+  row.pl=grab(['未實現損益','損益','獲利','虧損']);
+  const used=[row.qty,row.avg,row.mv,row.pl].filter(v=>v!=null);
+  const restNums=nums.filter(v=>!used.includes(v));
+  if(row.qty==null&&row.avg==null&&row.mv==null&&row.pl==null){
+    /* 無標籤：依大小猜測。最大絕對值多為市值或損益 */
+    if(restNums.length===1){row.mv=Math.abs(restNums[0]);if(restNums[0]<0)row.pl=restNums[0]}
+    else if(restNums.length>=2){
+      const sorted=[...restNums].sort((a,b)=>Math.abs(b)-Math.abs(a));
+      row.mv=Math.abs(sorted[0]);
+      const small=restNums.filter(v=>v!==sorted[0]&&v>0&&v<100000);
+      if(small.length>=2){row.qty=Math.max(...small);row.avg=Math.min(...small)}
+      else if(small.length===1){row.qty=small[0]}
+    }
+  }else{
+    if(row.qty==null){const cand=restNums.filter(v=>v>0&&v<1000000);if(cand.length)row.qty=cand[0]}
+    if(row.avg==null&&row.qty&&row.mv&&row.pl!=null)row.avg=(row.mv-row.pl)/row.qty;
+  }
+  if(row.avg==null&&row.qty&&row.mv&&row.pl!=null)row.avg=(row.mv-row.pl)/row.qty;
+  if(row.avg==null&&row.qty&&row.mv&&row.pl==null)row.avg=row.mv/row.qty;
+  rows.push(row);
+ }
+ return rows}
+window.__parseOcrText=parseOcrText;
+let tesseractLoading=null;
+function loadTesseract(){if(window.Tesseract)return Promise.resolve();
+ if(!tesseractLoading)tesseractLoading=new Promise((res,rej)=>{const sc=document.createElement('script');
+  sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=res;sc.onerror=()=>rej(new Error('OCR 元件載入失敗，請檢查網路'));document.head.appendChild(sc)});
+ return tesseractLoading}
+function openImportImage(){
+ openModal(`<h3>📷 圖片快速新增投資組合</h3>
+ <p class="small muted">上傳券商或投資 App 截圖，瀏覽器端 OCR 辨識（繁中＋英文），圖片只在這台裝置處理、不外傳。辨識結果會先整理成清單讓你核對修正，確認後才匯入。</p>
+ <div class="form"><label class="span2">選擇圖片<input id="ocrFile" type="file" accept="image/*"></label></div>
+ <div id="ocrStatus" class="small muted" style="margin:8px 0"></div>
+ <label class="small muted">辨識原文（可手動貼上或修正後重新解析）</label>
+ <textarea id="ocrText" style="min-height:110px" placeholder="OCR 結果會顯示在這裡，也可以直接貼上券商文字"></textarea>
+ <div class="actions"><button class="btn" id="ocrParse">解析文字</button><span style="flex:1"></span><button class="btn" data-close>取消</button></div>
+ <div id="ocrRows"></div>`);
+ const status=t=>{$('#ocrStatus').textContent=t};
+ const renderRows=rows=>{
+  if(!rows.length){$('#ocrRows').innerHTML='<p class="small" style="color:var(--up)">解析不到標的列。請對照上方辨識原文，手動修正代號與數字後再按「解析文字」，或改用「新增標的」逐檔輸入。</p>';return}
+  $('#ocrRows').innerHTML=`<h4>確認清單（可修正，勾選匯入；同代號將取代現有股數/成本）</h4>
+  <div class="tbl-wrap"><table><thead><tr><th>匯入</th><th>代號</th><th>名稱</th><th>股數</th><th>平均成本</th><th>市值</th><th>損益</th></tr></thead><tbody>
+  ${rows.map((r,i)=>`<tr><td><input type="checkbox" data-ocr-on="${i}" checked></td>
+   <td><input data-ocr="code" data-i="${i}" value="${esc(r.code)}" style="width:80px"></td>
+   <td><input data-ocr="name" data-i="${i}" value="${esc(r.name||'')}" style="width:110px"></td>
+   <td><input data-ocr="qty" data-i="${i}" type="number" step="any" value="${r.qty??''}" style="width:100px"></td>
+   <td><input data-ocr="avg" data-i="${i}" type="number" step="any" value="${r.avg!=null?Math.round(r.avg*100)/100:''}" style="width:110px"></td>
+   <td><input data-ocr="mv" data-i="${i}" type="number" step="any" value="${r.mv??''}" style="width:120px"></td>
+   <td><input data-ocr="pl" data-i="${i}" type="number" step="any" value="${r.pl??''}" style="width:120px"></td></tr>`).join('')}
+  </tbody></table></div>
+  <p class="hint">股數或平均成本空白的列匯入時會跳過並提醒；若有市值與損益，平均成本可留空自動推算。</p>
+  <div class="actions"><button class="btn primary" id="ocrImport">確認匯入勾選標的</button></div>`;
+  $('#ocrImport').onclick=()=>{
+   let ok=0;const skipped=[];
+   rows.forEach((r,i)=>{if(!document.querySelector(`[data-ocr-on="${i}"]`)?.checked)return;
+    const get=f=>document.querySelector(`[data-ocr="${f}"][data-i="${i}"]`)?.value.trim();
+    const code=(get('code')||'').toUpperCase().replace(/\.TW$/,''),qty=parseFloat(get('qty')),mv=parseFloat(get('mv')),pl=parseFloat(get('pl'));
+    let avg=parseFloat(get('avg'));
+    if(!(avg>0)&&qty>0&&mv>0&&isFinite(pl))avg=(mv-pl)/qty;
+    if(!(avg>0)&&qty>0&&mv>0)avg=mv/qty;
+    if(!code||!(qty>0)||!(avg>0)){skipped.push(code||('第'+(i+1)+'列'));return}
+    upsertPosition(code,qty,avg,{name:get('name'),price:mv>0&&qty>0?mv/qty:avg,source:'圖片匯入（截圖市值推算現價）',note:'圖片 OCR 匯入'});
+    ok++});
+   if(ok){save();closeAll();render()}
+   toast(`已匯入 ${ok} 檔${skipped.length?'；跳過（缺股數/成本）：'+skipped.join('、'):''}`)};
+ };
+ $('#ocrParse').onclick=()=>{const rows=parseOcrText($('#ocrText').value);status(rows.length?`解析到 ${rows.length} 檔，請核對後匯入。`:'解析不到標的，請看原文手動修正。');renderRows(rows)};
+ $('#ocrFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  status('載入 OCR 元件中…');
+  try{await loadTesseract();status('辨識中…（圖片只在本機處理）');
+   const {data}=await Tesseract.recognize(f,'chi_tra+eng',{logger:m=>{if(m.status==='recognizing text')status(`辨識中… ${Math.round(m.progress*100)}%`)}});
+   $('#ocrText').value=data.text||'';
+   const rows=parseOcrText(data.text||'');
+   status(rows.length?`辨識完成，解析到 ${rows.length} 檔，請核對修正後匯入。`:'辨識完成但解析不到標的列，請對照原文手動修正後重新解析。');
+   renderRows(rows);
+  }catch(err){status('OCR 失敗：'+err.message+'。你也可以把券商文字貼到下方原文框手動解析。')}};
+}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;
+ if(a.dataset.act==='addSymbol')openAddSymbol();
+ else if(a.dataset.act==='importImage')openImportImage()});
+
 applySettings();go(location.hash.slice(1)||'overview');loadAutoData();loadHistory();loadActuals();fetchBtcLive();
 setInterval(loadAutoData,5*60*1000);
 setInterval(fetchBtcLive,60*1000); /* BTC 24h：每 60 秒前端直抓，其他行情排程不變 */
