@@ -15,6 +15,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: data-update
   cancel-in-progress: false
@@ -44,3 +45,26 @@ jobs:
             git commit -m "data: 預測因素行情自動更新 $(date -u +%F' '%H:%M) UTC"
             git push
           fi
+      # 根治掉班：GitHub schedule 只當種子，本班結束前自己接力觸發下一班。
+      # workflow_dispatch 用 GITHUB_TOKEN 觸發是官方允許的例外，會真的建立新 run。
+      # concurrency group 保證同時最多 1 班執行 + 1 班排隊，重複種子不會繁殖。
+      # 只在台北週一至五 15:00 ~ 翌日 08:52 視窗內接力，視窗外自動停鏈，
+      # 下一個交易日由 schedule 種子重新啟動。
+      - name: 接力觸發下一班（視窗內）
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          next_epoch=$(( $(date +%s) + 300 ))
+          read -r dow hour min <<< "$(TZ=Asia/Taipei date -d "@$next_epoch" '+%u %H %M')"
+          dow=$((10#$dow)); hour=$((10#$hour)); min=$((10#$min))
+          in_window=0
+          if [ "$dow" -ge 1 ] && [ "$dow" -le 5 ] && [ "$hour" -ge 15 ]; then in_window=1; fi
+          if [ "$dow" -ge 2 ] && [ "$dow" -le 6 ] && { [ "$hour" -lt 8 ] || { [ "$hour" -eq 8 ] && [ "$min" -le 52 ]; }; }; then in_window=1; fi
+          if [ "$in_window" -eq 0 ]; then
+            echo "下一班時間不在更新視窗內，停鏈"
+            exit 0
+          fi
+          echo "視窗內，4 分鐘後接力觸發下一班"
+          sleep 240
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/update-data.yml/dispatches" -f ref=main
+          echo "已觸發下一班"
