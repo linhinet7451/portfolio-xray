@@ -1,107 +1,107 @@
 {
- "updated_at": "2026-12-19 00:02:10",
- "updated_at_iso": "2026-12-19T00:02:10.218584+08:00",
+ "updated_at": "2026-12-19 00:06:34",
+ "updated_at_iso": "2026-12-19T00:06:34.259512+08:00",
  "timezone": "Asia/Taipei",
  "factors": {
   "taifex": {
    "name": "台指期夜盤",
-   "price": 39341.0,
-   "change_pct": 1.58,
+   "price": 39420.0,
+   "change_pct": 1.784,
    "source": "TradingView TAIFEX 近月合約（延遲15分鐘）",
    "status": "ok",
    "market_time": null,
-   "note": "TAIFEX:TXFF2027 近月台指期，延遲約15分鐘（delayed_streaming_900），漲跌 +612 點，量 24242",
-   "fetched_at": "2026-12-19T00:02:10.218584+08:00"
+   "note": "TAIFEX:TXFF2027 近月台指期，延遲約15分鐘（delayed_streaming_900），漲跌 +691 點，量 24920",
+   "fetched_at": "2026-12-19T00:06:34.259512+08:00"
   },
   "sox": {
    "name": "費城半導體",
-   "price": 461.109,
-   "change_pct": -1.531,
+   "price": 461.18,
+   "change_pct": -1.516,
    "source": "Yahoo SMH ETF 代理 ^SOX（含盤前盤後）",
    "status": "ok",
-   "market_time": "2026-12-19T00:02:09+08:00",
+   "market_time": "2026-12-19T00:06:33+08:00",
    "note": "",
-   "fetched_at": "2026-12-19T00:02:10.218584+08:00"
+   "fetched_at": "2026-12-19T00:06:34.259512+08:00"
   },
   "nasdaq": {
    "name": "Nasdaq",
-   "price": 27883.0,
-   "change_pct": 0.777,
+   "price": 27849.5,
+   "change_pct": 0.656,
    "source": "Yahoo NQ=F Nasdaq100期貨 代理 ^IXIC",
    "status": "ok",
-   "market_time": "2026-12-18T23:52:07+08:00",
+   "market_time": "2026-12-18T23:56:33+08:00",
    "note": "",
-   "fetched_at": "2026-12-19T00:02:10.218584+08:00"
+   "fetched_at": "2026-12-19T00:06:34.259512+08:00"
   },
   "spx": {
    "name": "S&P 500",
-   "price": 7338.25,
-   "change_pct": 1.067,
+   "price": 7334.25,
+   "change_pct": 1.012,
    "source": "Yahoo ES=F S&P500期貨 代理 ^GSPC",
    "status": "ok",
-   "market_time": "2026-12-18T23:52:08+08:00",
+   "market_time": "2026-12-18T23:56:33+08:00",
    "note": "",
-   "fetched_at": "2026-12-19T00:02:10.218584+08:00"
+   "fetched_at": "2026-12-19T00:06:34.259512+08:00"
   },
   "tsmadr": {
    "name": "台積電 ADR",
-   "price": 352.745,
-   "change_pct": -1.211,
+   "price": 352.72,
+   "change_pct": -1.218,
    "source": "Yahoo TSM（含盤前盤後）",
    "status": "ok",
-   "market_time": "2026-12-19T00:02:10+08:00",
+   "market_time": "2026-12-19T00:06:33+08:00",
    "note": "",
-   "fetched_at": "2026-12-19T00:02:10.218584+08:00"
+   "fetched_at": "2026-12-19T00:06:34.259512+08:00"
   },
   "btc": {
    "name": "BTC 24h",
-   "price": 45355.94,
-   "change_pct": -0.439,
+   "price": 45142.94,
+   "change_pct": -0.793,
    "source": "Binance BTCUSDT 24h",
    "status": "ok",
-   "market_time": "2026-12-19T00:02:10.982606+08:00",
+   "market_time": "2026-12-19T00:06:35.176486+08:00",
    "note": "",
-   "fetched_at": "2026-12-19T00:02:10.218584+08:00"
+   "fetched_at": "2026-12-19T00:06:34.259512+08:00"
   },
   "dxy": {
    "name": "美元指數",
-   "price": 106.367,
-   "change_pct": 0.304,
+   "price": 106.361,
+   "change_pct": 0.298,
    "source": "Yahoo DX-Y.NYB",
    "status": "ok",
-   "market_time": "2026-12-18T23:52:09+08:00",
+   "market_time": "2026-12-18T23:56:33+08:00",
    "note": "",
-   "fetched_at": "2026-12-19T00:02:10.218584+08:00"
+   "fetched_at": "2026-12-19T00:06:34.259512+08:00"
   },
   "twd": {
    "name": "台幣貶值（USD/TWD）",
-   "price": 33.075,
-   "change_pct": -0.091,
+   "price": 33.076,
+   "change_pct": -0.088,
    "source": "Yahoo TWD=X（上漲=台幣貶值）",
    "status": "ok",
-   "market_time": "2026-12-19T00:02:10+08:00",
+   "market_time": "2026-12-19T00:06:27+08:00",
    "note": "",
-   "fetched_at": "2026-12-19T00:02:10.218584+08:00"
+   "fetched_at": "2026-12-19T00:06:34.259512+08:00"
   },
   "vix": {
    "name": "VIX",
-   "price": 18.71,
-   "change_pct": -8.19,
+   "price": 18.6,
+   "change_pct": -8.738,
    "source": "Yahoo ^VIX",
    "status": "ok",
-   "market_time": "2026-12-18T23:47:01+08:00",
+   "market_time": "2026-12-18T23:51:31+08:00",
    "note": "",
-   "fetched_at": "2026-12-19T00:02:10.218584+08:00"
+   "fetched_at": "2026-12-19T00:06:34.259512+08:00"
   },
   "oil": {
    "name": "原油 WTI",
-   "price": 81.3,
-   "change_pct": 0.482,
+   "price": 81.09,
+   "change_pct": 0.222,
    "source": "Yahoo CL=F",
    "status": "ok",
-   "market_time": "2026-12-18T23:52:09+08:00",
+   "market_time": "2026-12-18T23:56:33+08:00",
    "note": "",
-   "fetched_at": "2026-12-19T00:02:10.218584+08:00"
+   "fetched_at": "2026-12-19T00:06:34.259512+08:00"
   }
  },
  "holdings": {
@@ -115,7 +115,7 @@
    "status": "ok",
    "market_time": "2026-12-18T13:30:01+08:00",
    "note": "",
-   "fetched_at": "2026-12-19T00:02:10.218584+08:00"
+   "fetched_at": "2026-12-19T00:06:34.259512+08:00"
   },
   "0050": {
    "price_twd": 90.0,
@@ -127,7 +127,7 @@
    "status": "ok",
    "market_time": "2026-12-18T13:30:01+08:00",
    "note": "",
-   "fetched_at": "2026-12-19T00:02:10.218584+08:00"
+   "fetched_at": "2026-12-19T00:06:34.259512+08:00"
   },
   "00918": {
    "price_twd": 27.36,
@@ -139,7 +139,7 @@
    "status": "ok",
    "market_time": "2026-12-18T13:30:05+08:00",
    "note": "",
-   "fetched_at": "2026-12-19T00:02:10.218584+08:00"
+   "fetched_at": "2026-12-19T00:06:34.259512+08:00"
   },
   "006208": {
    "price_twd": 202.55,
@@ -151,7 +151,7 @@
    "status": "ok",
    "market_time": "2026-12-18T13:30:05+08:00",
    "note": "",
-   "fetched_at": "2026-12-19T00:02:10.218584+08:00"
+   "fetched_at": "2026-12-19T00:06:34.259512+08:00"
   },
   "0056": {
    "price_twd": 44.97,
@@ -163,7 +163,7 @@
    "status": "ok",
    "market_time": "2026-12-18T13:30:06+08:00",
    "note": "",
-   "fetched_at": "2026-12-19T00:02:10.218584+08:00"
+   "fetched_at": "2026-12-19T00:06:34.259512+08:00"
   },
   "00692": {
    "price_twd": 76.7,
@@ -175,7 +175,7 @@
    "status": "ok",
    "market_time": "2026-12-18T13:30:22+08:00",
    "note": "",
-   "fetched_at": "2026-12-19T00:02:10.218584+08:00"
+   "fetched_at": "2026-12-19T00:06:34.259512+08:00"
   },
   "00645": {
    "price_twd": 54.6,
@@ -187,7 +187,7 @@
    "status": "ok",
    "market_time": "2026-12-18T13:30:32+08:00",
    "note": "",
-   "fetched_at": "2026-12-19T00:02:10.218584+08:00"
+   "fetched_at": "2026-12-19T00:06:34.259512+08:00"
   },
   "00685L": {
    "price_twd": 7.66,
@@ -199,55 +199,55 @@
    "status": "ok",
    "market_time": "2026-12-18T13:30:01+08:00",
    "note": "",
-   "fetched_at": "2026-12-19T00:02:10.218584+08:00"
+   "fetched_at": "2026-12-19T00:06:34.259512+08:00"
   },
   "TSLA": {
-   "price_twd": 12885.6892,
-   "price_native": 389.59,
+   "price_twd": 12893.6863,
+   "price_native": 389.82,
    "currency": "USD",
-   "fx_rate": 33.075,
-   "change_pct": 3.606,
+   "fx_rate": 33.076,
+   "change_pct": 3.668,
    "source": "Yahoo TSLA x USD/TWD 匯率",
    "status": "ok",
-   "market_time": "2026-12-19T00:02:11+08:00",
+   "market_time": "2026-12-19T00:06:34+08:00",
    "note": "",
-   "fetched_at": "2026-12-19T00:02:10.218584+08:00"
+   "fetched_at": "2026-12-19T00:06:34.259512+08:00"
   },
   "QQQ": {
-   "price_twd": 22235.3303,
-   "price_native": 672.27,
+   "price_twd": 22236.3333,
+   "price_native": 672.28,
    "currency": "USD",
-   "fx_rate": 33.075,
-   "change_pct": 0.731,
+   "fx_rate": 33.076,
+   "change_pct": 0.733,
    "source": "Yahoo QQQ x USD/TWD 匯率",
    "status": "ok",
-   "market_time": "2026-12-19T00:02:10+08:00",
+   "market_time": "2026-12-19T00:06:34+08:00",
    "note": "",
-   "fetched_at": "2026-12-19T00:02:10.218584+08:00"
+   "fetched_at": "2026-12-19T00:06:34.259512+08:00"
   },
   "VOO": {
-   "price_twd": 22108.653,
-   "price_native": 668.44,
+   "price_twd": 22106.8407,
+   "price_native": 668.365,
    "currency": "USD",
-   "fx_rate": 33.075,
-   "change_pct": 1.133,
+   "fx_rate": 33.076,
+   "change_pct": 1.122,
    "source": "Yahoo VOO x USD/TWD 匯率",
    "status": "ok",
-   "market_time": "2026-12-19T00:02:09+08:00",
+   "market_time": "2026-12-19T00:06:35+08:00",
    "note": "",
-   "fetched_at": "2026-12-19T00:02:10.218584+08:00"
+   "fetched_at": "2026-12-19T00:06:34.259512+08:00"
   },
   "BTC": {
-   "price_twd": 1499600.3243,
-   "price_native": 45339.39,
+   "price_twd": 1493046.3401,
+   "price_native": 45139.87,
    "currency": "USD",
-   "fx_rate": 33.075,
-   "change_pct": -0.476,
+   "fx_rate": 33.076,
+   "change_pct": -0.771,
    "source": "Binance BTCUSDT x USD/TWD 匯率",
    "status": "ok",
-   "market_time": "2026-12-19T00:02:12.372721+08:00",
+   "market_time": "2026-12-19T00:06:36.620463+08:00",
    "note": "",
-   "fetched_at": "2026-12-19T00:02:10.218584+08:00"
+   "fetched_at": "2026-12-19T00:06:34.259512+08:00"
   }
  }
 }
