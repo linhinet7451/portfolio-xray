@@ -1,107 +1,107 @@
 {
- "updated_at": "2026-12-21 17:36:01",
- "updated_at_iso": "2026-12-21T17:36:01.872492+08:00",
+ "updated_at": "2026-12-21 17:40:36",
+ "updated_at_iso": "2026-12-21T17:40:36.635080+08:00",
  "timezone": "Asia/Taipei",
  "factors": {
   "taifex": {
    "name": "台指期夜盤",
-   "price": 39939.0,
-   "change_pct": 0.118,
+   "price": 39943.0,
+   "change_pct": 0.128,
    "source": "TradingView TAIFEX 近月合約（延遲15分鐘）",
    "status": "ok",
    "market_time": null,
-   "note": "TAIFEX:TXFF2027 近月台指期，延遲約15分鐘（delayed_streaming_900），漲跌 +47 點，量 3726",
-   "fetched_at": "2026-12-21T17:36:01.872492+08:00"
+   "note": "TAIFEX:TXFF2027 近月台指期，延遲約15分鐘（delayed_streaming_900），漲跌 +51 點，量 3835",
+   "fetched_at": "2026-12-21T17:40:36.635080+08:00"
   },
   "sox": {
    "name": "費城半導體",
-   "price": 471.4,
-   "change_pct": 0.433,
+   "price": 473.09,
+   "change_pct": 0.793,
    "source": "Yahoo SMH ETF 代理 ^SOX（含盤前盤後）",
    "status": "ok",
    "market_time": "2026-12-19T05:00:01+08:00",
    "note": "",
-   "fetched_at": "2026-12-21T17:36:01.872492+08:00"
+   "fetched_at": "2026-12-21T17:40:36.635080+08:00"
   },
   "nasdaq": {
    "name": "Nasdaq",
-   "price": 28297.0,
-   "change_pct": 0.636,
+   "price": 28297.25,
+   "change_pct": 0.637,
    "source": "Yahoo NQ=F Nasdaq100期貨 代理 ^IXIC",
    "status": "ok",
-   "market_time": "2026-12-21T17:25:59+08:00",
+   "market_time": "2026-12-21T17:30:33+08:00",
    "note": "",
-   "fetched_at": "2026-12-21T17:36:01.872492+08:00"
+   "fetched_at": "2026-12-21T17:40:36.635080+08:00"
   },
   "spx": {
    "name": "S&P 500",
-   "price": 7398.0,
-   "change_pct": 0.353,
+   "price": 7398.25,
+   "change_pct": 0.356,
    "source": "Yahoo ES=F S&P500期貨 代理 ^GSPC",
    "status": "ok",
-   "market_time": "2026-12-21T17:25:59+08:00",
+   "market_time": "2026-12-21T17:30:34+08:00",
    "note": "",
-   "fetched_at": "2026-12-21T17:36:01.872492+08:00"
+   "fetched_at": "2026-12-21T17:40:36.635080+08:00"
   },
   "tsmadr": {
    "name": "台積電 ADR",
-   "price": 362.0,
-   "change_pct": 1.831,
+   "price": 362.59,
+   "change_pct": 1.997,
    "source": "Yahoo TSM（含盤前盤後）",
    "status": "ok",
    "market_time": "2026-12-19T05:00:02+08:00",
    "note": "",
-   "fetched_at": "2026-12-21T17:36:01.872492+08:00"
+   "fetched_at": "2026-12-21T17:40:36.635080+08:00"
   },
   "btc": {
    "name": "BTC 24h",
-   "price": 45411.99,
-   "change_pct": -2.435,
+   "price": 45433.66,
+   "change_pct": -2.493,
    "source": "Binance BTCUSDT 24h",
    "status": "ok",
-   "market_time": "2026-12-21T17:36:02.653758+08:00",
+   "market_time": "2026-12-21T17:40:37.572212+08:00",
    "note": "",
-   "fetched_at": "2026-12-21T17:36:01.872492+08:00"
+   "fetched_at": "2026-12-21T17:40:36.635080+08:00"
   },
   "dxy": {
    "name": "美元指數",
-   "price": 106.255,
-   "change_pct": -0.035,
+   "price": 106.281,
+   "change_pct": -0.01,
    "source": "Yahoo DX-Y.NYB",
    "status": "ok",
-   "market_time": "2026-12-21T17:26:01+08:00",
+   "market_time": "2026-12-21T17:30:36+08:00",
    "note": "",
-   "fetched_at": "2026-12-21T17:36:01.872492+08:00"
+   "fetched_at": "2026-12-21T17:40:36.635080+08:00"
   },
   "twd": {
    "name": "台幣貶值（USD/TWD）",
-   "price": 33.048,
-   "change_pct": -0.07,
+   "price": 33.043,
+   "change_pct": -0.085,
    "source": "Yahoo TWD=X（上漲=台幣貶值）",
    "status": "ok",
-   "market_time": "2026-12-21T17:36:02+08:00",
+   "market_time": "2026-12-21T17:39:34+08:00",
    "note": "",
-   "fetched_at": "2026-12-21T17:36:01.872492+08:00"
+   "fetched_at": "2026-12-21T17:40:36.635080+08:00"
   },
   "vix": {
    "name": "VIX",
-   "price": 17.74,
-   "change_pct": 2.014,
+   "price": 17.77,
+   "change_pct": 2.186,
    "source": "Yahoo ^VIX",
    "status": "ok",
-   "market_time": "2026-12-21T17:21:01+08:00",
+   "market_time": "2026-12-21T17:25:31+08:00",
    "note": "",
-   "fetched_at": "2026-12-21T17:36:01.872492+08:00"
+   "fetched_at": "2026-12-21T17:40:36.635080+08:00"
   },
   "oil": {
    "name": "原油 WTI",
-   "price": 80.55,
-   "change_pct": -0.174,
+   "price": 80.61,
+   "change_pct": -0.099,
    "source": "Yahoo CL=F",
    "status": "ok",
-   "market_time": "2026-12-21T17:25:58+08:00",
+   "market_time": "2026-12-21T17:30:35+08:00",
    "note": "",
-   "fetched_at": "2026-12-21T17:36:01.872492+08:00"
+   "fetched_at": "2026-12-21T17:40:36.635080+08:00"
   }
  },
  "holdings": {
@@ -115,7 +115,7 @@
    "status": "ok",
    "market_time": "2026-12-21T13:30:01+08:00",
    "note": "",
-   "fetched_at": "2026-12-21T17:36:01.872492+08:00"
+   "fetched_at": "2026-12-21T17:40:36.635080+08:00"
   },
   "0050": {
    "price_twd": 93.15,
@@ -127,7 +127,7 @@
    "status": "ok",
    "market_time": "2026-12-21T13:30:01+08:00",
    "note": "",
-   "fetched_at": "2026-12-21T17:36:01.872492+08:00"
+   "fetched_at": "2026-12-21T17:40:36.635080+08:00"
   },
   "00918": {
    "price_twd": 28.1,
@@ -139,7 +139,7 @@
    "status": "ok",
    "market_time": "2026-12-21T13:30:04+08:00",
    "note": "",
-   "fetched_at": "2026-12-21T17:36:01.872492+08:00"
+   "fetched_at": "2026-12-21T17:40:36.635080+08:00"
   },
   "006208": {
    "price_twd": 209.8,
@@ -151,7 +151,7 @@
    "status": "ok",
    "market_time": "2026-12-21T13:30:03+08:00",
    "note": "",
-   "fetched_at": "2026-12-21T17:36:01.872492+08:00"
+   "fetched_at": "2026-12-21T17:40:36.635080+08:00"
   },
   "0056": {
    "price_twd": 45.92,
@@ -163,7 +163,7 @@
    "status": "ok",
    "market_time": "2026-12-21T13:30:05+08:00",
    "note": "",
-   "fetched_at": "2026-12-21T17:36:01.872492+08:00"
+   "fetched_at": "2026-12-21T17:40:36.635080+08:00"
   },
   "00692": {
    "price_twd": 79.3,
@@ -175,7 +175,7 @@
    "status": "ok",
    "market_time": "2026-12-21T13:30:22+08:00",
    "note": "",
-   "fetched_at": "2026-12-21T17:36:01.872492+08:00"
+   "fetched_at": "2026-12-21T17:40:36.635080+08:00"
   },
   "00645": {
    "price_twd": 55.45,
@@ -187,7 +187,7 @@
    "status": "ok",
    "market_time": "2026-12-21T13:30:35+08:00",
    "note": "",
-   "fetched_at": "2026-12-21T17:36:01.872492+08:00"
+   "fetched_at": "2026-12-21T17:40:36.635080+08:00"
   },
   "00685L": {
    "price_twd": 8.22,
@@ -199,55 +199,55 @@
    "status": "ok",
    "market_time": "2026-12-21T13:30:00+08:00",
    "note": "",
-   "fetched_at": "2026-12-21T17:36:01.872492+08:00"
+   "fetched_at": "2026-12-21T17:40:36.635080+08:00"
   },
   "TSLA": {
-   "price_twd": 13268.772,
-   "price_native": 401.5,
+   "price_twd": 13286.9207,
+   "price_native": 402.11,
    "currency": "USD",
-   "fx_rate": 33.048,
-   "change_pct": 2.077,
+   "fx_rate": 33.043,
+   "change_pct": 2.232,
    "source": "Yahoo TSLA x USD/TWD 匯率",
    "status": "ok",
    "market_time": "2026-12-19T05:00:00+08:00",
    "note": "",
-   "fetched_at": "2026-12-21T17:36:01.872492+08:00"
+   "fetched_at": "2026-12-21T17:40:36.635080+08:00"
   },
   "QQQ": {
-   "price_twd": 22515.9329,
-   "price_native": 681.31,
+   "price_twd": 22528.0565,
+   "price_native": 681.78,
    "currency": "USD",
-   "fx_rate": 33.048,
-   "change_pct": 0.678,
+   "fx_rate": 33.043,
+   "change_pct": 0.748,
    "source": "Yahoo QQQ x USD/TWD 匯率",
    "status": "ok",
    "market_time": "2026-12-19T05:00:01+08:00",
    "note": "",
-   "fetched_at": "2026-12-21T17:36:01.872492+08:00"
+   "fetched_at": "2026-12-21T17:40:36.635080+08:00"
   },
   "VOO": {
-   "price_twd": 22178.5128,
+   "price_twd": 22175.1573,
    "price_native": 671.1,
    "currency": "USD",
-   "fx_rate": 33.048,
+   "fx_rate": 33.043,
    "change_pct": 0.355,
    "source": "Yahoo VOO x USD/TWD 匯率",
    "status": "ok",
    "market_time": "2026-12-19T05:00:00+08:00",
    "note": "",
-   "fetched_at": "2026-12-21T17:36:01.872492+08:00"
+   "fetched_at": "2026-12-21T17:40:36.635080+08:00"
   },
   "BTC": {
-   "price_twd": 1500450.2532,
-   "price_native": 45402.15,
+   "price_twd": 1501264.0969,
+   "price_native": 45433.65,
    "currency": "USD",
-   "fx_rate": 33.048,
-   "change_pct": -2.456,
+   "fx_rate": 33.043,
+   "change_pct": -2.486,
    "source": "Binance BTCUSDT x USD/TWD 匯率",
    "status": "ok",
-   "market_time": "2026-12-21T17:36:04.145823+08:00",
+   "market_time": "2026-12-21T17:40:39.197016+08:00",
    "note": "",
-   "fetched_at": "2026-12-21T17:36:01.872492+08:00"
+   "fetched_at": "2026-12-21T17:40:36.635080+08:00"
   }
  }
 }
